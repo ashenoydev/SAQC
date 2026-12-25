@@ -20,8 +20,7 @@ plt.rcParams.update({
 PROJECT_ROOT = os.path.dirname(os.path.dirname(os.path.abspath(__file__)))
 OUT_DIRS = [
     os.path.join(PROJECT_ROOT, "artifacts", "figures"),
-    os.path.join(PROJECT_ROOT, "paper_outputs", "figures"),
-    os.path.join(PROJECT_ROOT, "SAQC_2027_English_Paper", "figures"),
+    os.path.join(PROJECT_ROOT, "papers", "english", "figures"),
 ]
 
 

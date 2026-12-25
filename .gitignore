@@ -8,12 +8,13 @@ __pycache__/
 *.egg-info/
 .pytest_cache/
 
+# Logs & local reference/scratch files
+*.log
+*.zip
+*.docx
+Resources/
+
 # LaTeX build artifacts
-SAQC_2027_Marathi_Paper/*.aux
-SAQC_2027_Marathi_Paper/*.bbl
-SAQC_2027_Marathi_Paper/*.blg
-SAQC_2027_Marathi_Paper/*.log
-SAQC_2027_Marathi_Paper/*.out
 *.aux
 *.bbl
 *.blg

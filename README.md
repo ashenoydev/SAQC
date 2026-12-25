@@ -41,10 +41,10 @@ This repository implements a leak-free, five-stage experimental pipeline on **10
 │   └── energy_registry.yaml       # Sensor front-end, shared DSP node, and 40-feature energy DAG
 ├── src/                           # Pipeline scripts (Stages 1–5, 10–12)
 ├── artifacts/                     # Cached epochs, fold caches, CSV results, tables, and figures
-├── paper_outputs/                 # Publication-ready tables and figures
-├── SAQC_2027_English_Paper/       # English LaTeX manuscript sources & compiled PDF
-├── SAQC_2027_Marathi_Paper/       # Marathi LaTeX manuscript sources & compiled PDF
-├── Resources/                     # Templates and reference materials
+│   └── figures/                   # Publication-ready PDF/PNG figures
+├── papers/
+│   ├── english/                   # English LaTeX manuscript sources & compiled PDF
+│   └── marathi/                   # Marathi LaTeX manuscript sources & compiled PDF
 ├── run_all.sh                     # End-to-end pipeline runner
 ├── requirements.txt               # Python dependencies
 └── LICENSE                        # MIT License
