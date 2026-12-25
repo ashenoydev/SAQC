@@ -1,0 +1,369 @@
+\documentclass{lncsdummy}
+
+% ============================================================
+% SAQC 2027 / VJTI -- Marathi Conference Manuscript
+% ============================================================
+\usepackage{fontspec}
+\usepackage{polyglossia}
+\directlua{
+  luaotfload.add_fallback("latinfallback", {
+    "LatinModernRoman:mode=harf;",
+  })
+}
+\setdefaultlanguage[numerals=western]{marathi}
+\setotherlanguage{english}
+\setmainfont{Latin Modern Roman}
+\newfontfamily\devanagarifont[Script=Devanagari,Renderer=HarfBuzz,Scale=0.92,RawFeature={fallback=latinfallback}]{Noto Serif Devanagari}
+\newfontfamily\devanagarifontsf[Script=Devanagari,Renderer=HarfBuzz,Scale=0.92,RawFeature={fallback=latinfallback}]{Noto Sans Devanagari}
+\newfontfamily\devanagarifonttt[Script=Devanagari,Renderer=HarfBuzz,Scale=0.92,RawFeature={fallback=latinfallback}]{Noto Sans Devanagari}
+\newfontfamily\englishfont{Latin Modern Roman}
+\newfontfamily\englishfonttt{Latin Modern Mono}
+
+\usepackage{cite}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{subcaption}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+\addto\captionsmarathi{%
+  \renewcommand{\abstractname}{सारांश}%
+  \renewcommand{\figurename}{आकृती}%
+  \renewcommand{\tablename}{तक्ता}%
+  \renewcommand{\refname}{संदर्भ}%
+}
+\addto\captionsenglish{%
+  \renewcommand{\refname}{\textmarathi{संदर्भ}}%
+}
+\renewenvironment{abstract}{%
+  \par\vspace{8pt}\noindent\small\textbf{सारांश.}\ \ignorespaces
+}{\par\vspace{6pt}}
+\renewcommand{\keywords}[1]{%
+  \par\noindent\small\textbf{मुख्य शब्द:}\ #1\par\vspace{10pt}
+}
+
+\setcounter{page}{1}
+\setlength{\textfloatsep}{5.5pt plus 1.5pt minus 1.5pt}
+\setlength{\intextsep}{5.5pt plus 1.5pt minus 1.5pt}
+\captionsetup{skip=2.5pt}
+
+\makeatletter
+\fancypagestyle{lncstitle}{
+    \fancyhf{}
+    \renewcommand{\headrulewidth}{0pt}
+    \fancyfoot[C]{\footnotesize\begin{minipage}{\textwidth}\raggedright
+      \lncs@confinfo\end{minipage}}
+}
+\fancypagestyle{lncsheadings}{
+    \fancyhf{}
+    \renewcommand{\headrulewidth}{0pt}
+    \fancyhead[R]{\small\devanagarifont\lncs@titlerunning\hspace{1.4cm}\thepage}
+}
+\pagestyle{lncsheadings}
+\makeatother
+
+% ---------------- Running heads & conference info ----------------
+\titlerunning{ऊर्जा-जागरूक वेअरेबल निद्रा अवस्था वर्गीकरण}
+\authorrunning{}
+\conferenceinfo{ADVANCED COMPUTING (SAQC-2027), वीरमाता जिजाबाई तंत्रज्ञान संस्था (VJTI), मुंबई, 2027 येथे सादर.}
+
+% ---------------- Title, authors, affiliation ----------------
+\title{वेअरेबल निद्रा अवस्था वर्गीकरणासाठी ऊर्जा-जागरूक बहु-उद्देशीय वैशिष्ट्य निवड आणि भौतिक-मर्यादा अनुकूली संवेदन}
+
+\author{
+आदित्य रमेश शेणॉय आणि डॉ.\ संदीप शिंगाडे
+}
+
+\institute{
+संगणक अभियांत्रिकी आणि माहिती तंत्रज्ञान विभाग,\\
+वीरमाता जिजाबाई तंत्रज्ञान संस्था (VJTI), मुंबई, भारत\\
+\email{arshenoy\_m25@ce.vjti.ac.in}
+}
+
+\begin{document}
+
+\maketitle
+
+%------------------------------------------------
+\begin{abstract}
+मनगटावर परिधान केल्या जाणाऱ्या निद्रा अवस्था वर्गीकरण (sleep staging) उपकरणांना तीव्र ऊर्जा मर्यादांचा सामना करावा लागतो, कारण ऑप्टिकल फोटोप्लेथिस्मोग्राफी (photoplethysmography, PPG) सेन्सर हा तीन-अक्षीय प्रवेगमापी (three-axis accelerometry, ACC) पेक्षा खूप अधिक ऊर्जा वापरतो. तरीही, प्रचलित वर्गीकरण प्रणाली सर्व सेन्सर्स सतत कार्यान्वित ठेवतात आणि सामायिक पूर्वप्रक्रिया (shared preprocessing) पाइपलाइन्स तसेच रात्रभराच्या निद्रा रचनेतील (sleep architecture) त्रुटींकडे दुर्लक्ष करतात. आम्ही DREAMT 64\,Hz डेटासेटमधील 100 क्लिनिकल विषयांच्या (80,096 ३०-सेकंदांचे इपॉक्स) डेटावर पाच-स्तरीय क्रॉस-व्हॅलिडेशन (five-fold subject-grouped cross-validation) वापरून पाच-टप्प्यांच्या प्रणालीचे मूल्यांकन करतो. भौतिक मिलिज्यूल (mJ) ऐवजी केवळ सापेक्ष एककांमध्ये (relative units) व्यक्त केलेले निर्देशित अचक्रीय आलेख (directed acyclic graph, DAG) विश्लेषणात्मक ऊर्जा मॉडेल 40 वैशिष्ट्यांसाठी प्रत्येक सक्रिय गटागणिक सेन्सर्स आणि सामायिक DSP नोड्सची किंमत एकदाच आकारते. नेस्टेड त्रि-उद्देशीय NSGA-II केवळ अंतर्गत प्रशिक्षण विभागांचा (inner training splits) वापर करून इपॉक हानी ($1-\kappa$), सहा क्लिनिकल मापदंडांवरील एकत्रित सामान्यीकृत त्रुटी आणि गट-ऊर्जा यांचे किमानीकरण करते. यासोबतच, कार्यकारणभाव पाळणारा (causal) तीन-स्तरीय एन्ट्रॉपी-नियंत्रित कॅस्केड 15\,s वॉर्म-अप विलंब, 5\,min ड्वेल हिस्टेरेसिस (dwell hysteresis) आणि सिग्नल क्वालिटी इंडेक्स (SQI) फॉलबॅक या मर्यादांखाली क्रमिक संवेदनाचे अनुकरण करतो. या कार्यपद्धतीत, केवळ ACC संवेदन (2.99 एकके, $\kappa=0.164$) हे केवळ PPG संवेदनापेक्षा (19.75 एकके, $\kappa=0.141$) 6.6$\times$ कमी ऊर्जेवर अधिक अचूक ठरते. 19 वैशिष्ट्यांचा गैर-ऑप्टिकल उपसंच $\kappa=0.203$ (विरुद्ध $0.210$, $p=0.625$) सह 70.0\,\% ऊर्जा वाचवतो (8.74 विरुद्ध 29.14 एकके). कार्यकारण कॅस्केड पूर्ण संचाएवढी अचूकता ($\kappa=0.210$) राखून ऊर्जा वापर 5.7\,\%--9.8\,\% ने कमी करतो. विविध उपसंच आणि स्मूदिंगमध्ये इपॉक $\kappa$ आणि निद्रा-कालावधी त्रुटी परस्परभिन्न वर्तन दाखवतात, ज्यामुळे संयुक्त बहु-उद्देशीय मूल्यांकनाची आवश्यकता अधोरेखित होते.
+\end{abstract}
+
+\keywords{
+वेअरेबल निद्रा अवस्था वर्गीकरण \keywordsep
+बहु-उद्देशीय इष्टतमीकरण \keywordsep
+गट-संरचित ऊर्जा मॉडेल \keywordsep
+अनुकूली संवेदन कॅस्केड
+}
+
+%------------------------------------------------
+\section{प्रस्तावना}
+%------------------------------------------------
+
+प्रयोगशाळेबाहेरील निद्रा मूल्यांकनासाठी पॉलीसोम्नोग्राफीला (polysomnography, PSG) विस्तारक्षम पर्याय म्हणून जडत्व आणि शारीरिक संवेदनांचा संयोग करणाऱ्या मनगट-आधारित वेअरेबल उपकरणांचा वापर केला जातो~\cite{birrer2024,walch2019}. आधुनिक उपकरणे तीन-अक्षीय प्रवेगमापी (ACC), ऑप्टिकल फोटोप्लेथिस्मोग्राफी (PPG) किंवा रक्त आयतन स्पंदन (blood volume pulse, BVP), इलेक्ट्रोडर्मल ॲक्टिव्हिटी (electrodermal activity, EDA), आणि त्वचेचे तापमान (TEMP) यांसारखे बहु-वाहिनी संकेत संकलित करतात. तथापि, स्वयंचलित निद्रा वर्गीकरण प्रणाली सामान्यतः सर्व सेन्सर्स सतत सुरू ठेवतात~\cite{song2023,wang2024dreamt}. खंडित निद्रा आणि हालचालींच्या त्रुटी (motion artifacts) असलेल्या क्लिनिकल गटांमध्ये सततचे ऑप्टिकल संकलन बॅटरी आयुष्य लक्षणीयरीत्या मर्यादित करते~\cite{birrer2024,fonseca2023}.
+
+पूर्वीच्या संशोधनात दोन पद्धतीशास्त्रीय त्रुटी आढळतात. पहिली म्हणजे, पारंपरिक वैशिष्ट्य निवड पद्धती प्रत्येक वैशिष्ट्यासाठी स्वतंत्र बेरीज-आधारित किंमत गृहीत धरतात~\cite{peng2005} किंवा बहु-स्तरीय डिजिटल सिग्नल प्रोसेसिंग (DSP) पाइपलाइन्सचे स्पष्ट अमॉर्टायझेशन (amortization) न करता आलेख मॉडेल्स वापरतात~\cite{ghasemzadeh2015}. हृदयगती परिवर्तनशीलतेचे (heart-rate variability, HRV) एक जरी वैशिष्ट्य सक्रिय केले तरी संपूर्ण ऑप्टिकल फ्रंट-एंड खर्च आणि बँडपास फिल्टरिंगचा भार येतो, तर त्याच नोडमधील अतिरिक्त वैशिष्ट्यांचा सीमांत खर्च नगण्य असतो. दुसरी म्हणजे, वेअरेबल निद्रा अभ्यास प्रामुख्याने कोहेनचा कप्पा (Cohen's $\kappa$) यांसारख्या इपॉक-स्तरीय सुसंगततेचे इष्टतमीकरण करतात~\cite{walch2019,fonseca2023}. परंतु, जास्त इपॉक $\kappa$ मुळे रात्रभराच्या क्लिनिकल मापदंडांमधील---एकूण निद्रा कालावधी (Total Sleep Time, TST), निद्रा कार्यक्षमता (Sleep Efficiency, SE), निद्रा प्रारंभ विलंब (Sleep Onset Latency, SOL), आणि निद्रा प्रारंभांनंतरची जागृती (Wake After Sleep Onset, WASO)---त्रुटी कमी होतीलच असे नाही, कारण असमान अवस्था-त्रुटी रात्रभरात साचत जातात.
+
+आम्ही क्लिनिकल DREAMT 64\,Hz डेटासेटवर~\cite{wang2024dreamt,wang2026physionet} गळती-मुक्त (leak-free) पाच-टप्प्यांच्या पाइपलाइनद्वारे या दोन्ही त्रुटी दूर करतो; यामध्ये विश्लेषणात्मक गट-ऊर्जा DAG ला नेस्टेड बहु-उद्देशीय शोध आणि कार्यकारण रनटाइम गेटिंगशी जोडले आहे. या कामाचे मुख्य योगदान पुढीलप्रमाणे आहे:
+\begin{itemize}
+\item आम्ही पाच क्षेत्रांमधील (PPG, ACC, EDA, TEMP आणि क्रॉस-मॉडल सहसंबंध) 40 बहु-माध्यम वैशिष्ट्यांचा समावेश असलेला गट-संरचित विश्लेषणात्मक ऊर्जा DAG सादर करतो, जो प्रत्येक सक्रिय गटागणिक सामायिक सेन्सर फ्रंट-एंड आणि DSP नोड्सचा खर्च एकदाच आकारतो.
+\item आम्ही पाच-स्तरीय विषय-गटबद्ध क्रॉस-व्हॅलिडेशनअंतर्गत इपॉक हानी ($1-\kappa$), सहा-मापदंडीय निद्रा रचना त्रुटी आणि गट-ऊर्जा यांचे किमानीकरण करण्यासाठी गळती-मुक्त नेस्टेड त्रि-उद्देशीय NSGA-II शोध मांडतो, आणि त्याची अर्थसंकल्पित mRMR, ग्रीडी खर्च-कार्यक्षमता व स्वतंत्र यादृच्छिक उपसंचांशी तुलना करतो.
+\item आम्ही भाकीत एन्ट्रॉपी (predictive entropy), 15\,s ऑप्टिकल वॉर्म-अप विलंब, 5\,min ड्वेल हिस्टेरेसिस आणि कार्यकारण SQI फॉलबॅक यांनी नियंत्रित तीन-स्तरीय गतिमान कॅस्केड (केवळ ACC, ACC+PPG, बहु-माध्यम) तयार करतो, तसेच स्विचिंग-दर अपसरण (ablations) व संवेदनशीलता तपासणी सादर करतो.
+\end{itemize}
+
+%------------------------------------------------
+\section{समस्येचे वर्णन आणि प्रस्तावित दृष्टिकोन}
+%------------------------------------------------
+
+समजा $\mathbf{z}_{s,t} \in (\mathbb{R} \cup \{\mathrm{NaN}\})^{D}$ हा विषय $s$ च्या 30-सेकंदाच्या इपॉक $t \in \{1,\dots,T_s\}$ साठीचा $D=40$ वैशिष्ट्यांचा सदिश आहे, आणि त्याचे सत्य लेबल (ground-truth label) $y_{s,t} \in \mathcal{C} = \{\text{Wake}, \text{NREM}, \text{REM}\}$ आहे. द्विआधारी मास्क (binary mask) $\mathbf{x} \in \{0,1\}^{D}$ सक्रिय वैशिष्ट्ये $\mathcal{F}(\mathbf{x}) = \{j : x_j = 1\}$ निवडतो. विषय-विलग विभागणी $\mathcal{S}_{\mathrm{tr}} \cap \mathcal{S}_{\mathrm{te}} = \emptyset$ दिली असता, $\mathcal{F}(\mathbf{x})$ वर प्रशिक्षित वर्गीकारक $f_\theta$ अवस्था भाकिते $\hat{y}_{s,t}(\mathbf{x})$ आणि संभाव्यता $\mathbf{p}_{s,t}(\mathbf{x}) \in [0,1]^{3}$ निर्माण करतो.
+
+आम्ही स्थिर वैशिष्ट्य निवड ही त्रि-उद्देशीय किमानीकरण समस्या म्हणून मांडतो:
+\begin{equation}
+\min_{\mathbf{x} \in \{0,1\}^{D} \setminus \{\mathbf{0}\}} \quad
+\mathbf{F}(\mathbf{x}) = \big[\, \mathrm{O}_1(\mathbf{x}),\; \mathrm{O}_2(\mathbf{x}),\; \mathrm{O}_3(\mathbf{x}) \,\big]^{\top},
+\label{eq:triobj}
+\end{equation}
+जिथे तीन उद्दिष्टे संयुक्तपणे इपॉक सुसंगतता, रात्र-स्तरीय क्लिनिकल त्रुटी आणि गट-संरचित ऊर्जेचे मूल्यांकन करतात:
+\begin{align}
+\mathrm{O}_1(\mathbf{x}) &= 1 - \kappa\!\left(\{y_{s,t}, \hat{y}_{s,t}(\mathbf{x})\}_{s\in\mathcal{S}_{\mathrm{eval}}}\right), \label{eq:o1}\\
+\mathrm{O}_2(\mathbf{x}) &= \frac{1}{6} \sum_{k \in \mathcal{M}} \frac{1}{\sigma_k \, |\mathcal{S}_{\mathrm{eval}}|} \sum_{s \in \mathcal{S}_{\mathrm{eval}}} \left| M_k^{\mathrm{gt}}(s) - M_k^{\mathrm{pr}}(s; \mathbf{x}) \right|, \label{eq:o2}\\
+\mathrm{O}_3(\mathbf{x}) &= \sum_{u \in \mathcal{U}(\mathbf{x})} c_{\mathrm{sens}}(u) + \sum_{v \in \mathcal{V}(\mathbf{x})} c_{\mathrm{node}}(v) + \sum_{j=1}^{D} x_j \, c_{\mathrm{feat}}(j). \label{eq:o3}
+\end{align}
+येथे NSGA-II शोधादरम्यान $\mathcal{S}_{\mathrm{eval}}$ हा अंतर्गत प्रमाणीकरण विभाग ($\mathcal{S}_{\mathrm{val}} \subset \mathcal{S}_{\mathrm{tr}}$) असून अंतिम मूल्यांकनावेळी बाह्य चाचणी विभाग ($\mathcal{S}_{\mathrm{te}}$) असतो, आणि $\mathcal{M} = \{\mathrm{TST},\allowbreak \mathrm{SE},\allowbreak \mathrm{SOL},\allowbreak \mathrm{WASO},\allowbreak \mathrm{REM\%},\allowbreak \mathrm{N3\%}\}$ हे $\mathrm{O}_2$ मधील सहा क्लिनिकल मापदंड दर्शवते. 30\,s इपॉक्सच्या प्रत्येक विषय-मालिकेसाठी $\{s_t\}_{t=1}^{T}$ ($\mathrm{Wake}=0$, $\mathrm{NREM}=1$, $\mathrm{REM}=2$; $N_{\mathrm{sleep}} = \sum_{t=1}^{T}\mathbb{I}[s_t \ne 0]$, पहिला 1-अनुक्रमित निद्रा इपॉक $t_0$), $\mathrm{TST} = 0.5 N_{\mathrm{sleep}}$, $\mathrm{SE} = 100\,\mathrm{TST}/(0.5T)$, $\mathrm{SOL} = 0.5\,(t_0 - 1)$, $\mathrm{WASO} = 0.5\sum_{t=t_0}^{T}\mathbb{I}[s_t=0]$ ($N_{\mathrm{sleep}}=0$ असल्यास $\mathrm{SOL}=0.5T$, $\mathrm{WASO}=0$), $\mathrm{REM\%} = 100\,N_{\mathrm{REM}}/\max(N_{\mathrm{sleep}},1)$, आणि $\widehat{\mathrm{N3\%}} = 100\,r_{\mathrm{tr}}\,N_{\mathrm{NREM}}/\max(N_{\mathrm{sleep}},1)$ असे मोजले जातात. प्रणाली थेट $\mathrm{N3}$ ऐवजी तीन वर्ग वर्गीकृत करत असल्याने, $\widehat{\mathrm{N3\%}}$ हे केवळ प्रशिक्षण-फोल्डवरील समूह गुणोत्तर $r_{\mathrm{tr}}$ वापरून भाकित $\mathrm{NREM}$ चे प्रमाणबद्ध रूपांतर करते (सत्य मूल्य 5-वर्गीय $\mathrm{N3}$ वापरते). समीकरण~\eqref{eq:o2} मधील $\sigma_k$ प्रमाणे $\{480\,\text{min}, 100\,\%, 60\,\text{min}, 120\,\text{min}, 25\,\%, 25\,\%\}$ आहेत; समीकरण~\eqref{eq:o3} मधील सेन्सर्स $\mathcal{U}(\mathbf{x})$ आणि नोड्स $\mathcal{V}(\mathbf{x})$ विश्लेषणात्मक सापेक्ष एककांमध्ये (mJ मध्ये नव्हे) मोजले जातात.
+
+%------------------------------------------------
+\section{कार्यपद्धती}
+%------------------------------------------------
+
+\subsection{डेटासेट आणि पूर्वप्रक्रिया}
+
+प्रयोगांसाठी DREAMT 64\,Hz डेटासेट (v2.2.0)~\cite{wang2024dreamt,wang2026physionet} वापरला आहे, ज्यामध्ये 100 स्लीप-क्लिनिक विषयांचे मनगट संकेत (BVP/PPG, 3-अक्षीय ACC, EDA, TEMP) आणि 30\,s PSG लेबल्स समाविष्ट आहेत. निद्रापूर्व तयारीचे (\texttt{P}) इपॉक्स काढून टाकून रात्रीची जागृती (\texttt{W}) कायम ठेवल्यास 80,096 वैध इपॉक्स (1,920 नमुने/इपॉक) मिळतात. पाच-वर्गीय AASM लेबल्स (Wake: 20,108; N1: 8,824; N2: 40,058; N3: 2,704; REM: 8,402) पुढे Wake (20,108; 25.1\,\%), NREM (51,586; 64.4\,\%), आणि REM (8,402; 10.5\,\%) या तीन वर्गांत रूपांतरित केली जातात.
+
+ऑफलाइन SQI मध्ये प्रत्येक स्वतंत्र, पूर्ण झालेल्या 30\,s इपॉक बफरवर (1,920 नमुने, शून्य आंतर-इपॉक लूकअहेड) 4थ्या क्रमाचा झिरो-फेज बटरवर्थ बँडपास फिल्टर ($0.5$--$3.5$\,Hz) आणि वेल्च PSD (\texttt{nperseg}=512) लागू केला जातो; प्रत्यक्ष प्रवाही (real-time streaming) अंमलबजावणीत विंडोअंतर्गत \texttt{filtfilt} ऐवजी कार्यकारण IIR फिल्टरिंग (उदा. \texttt{sosfilt}) वापरता येईल. हृदयस्पंदन शक्ती ($0.5$--$3.5$\,Hz) विरुद्ध ध्वनी ($>5.0$\,Hz) गुणोत्तर $\mathrm{SNR} \ge 0$\,dB आणि $\ge 3$ शिखरे (अंतर $\ge 0.3$\,s, प्रमुखता $>0.2\,\sigma_{\mathrm{filt}}$) असल्यास इपॉक वैध ठरतो; यातून 79,468 PPG-वैध इपॉक्स (99.2\,\%) टिकतात. अवैध PPG इपॉक्स आणि दूषित आंतर-स्पंदन अंतरे ($[300, 2000]\,\text{ms}$ बाहेर किंवा $>35\,\%$ मध्यक उडी) शून्य-प्रस्थापित (zero-imputed) न करता \texttt{NaN} ठेवले जातात. एकूण वैशिष्ट्य अपूर्णता सरासरी 1.34\,\% (ACC/EDA/TEMP मध्ये 0.00\,\%, PPG मध्ये 0.78\,\%--0.81\,\%, क्रॉस-मॉडलमध्ये 1.04\,\%, आणि 3-स्पंदन जुळणी नसलेल्या 30\,s IBI नमुना एन्ट्रॉपीमध्ये 37.67\,\%) असून LightGBM~\cite{ke2017} ती नैसर्गिकरीत्या हाताळते.
+
+प्रमाणीकरणासाठी विषय-ओळखीनुसार पाच-स्तरीय स्तरीकृत गट क्रॉस-व्हॅलिडेशन (प्रत्येक फोल्डमध्ये 19--21 चाचणी विषय आणि 15,496--16,677 चाचणी इपॉक्स) वापरले आहे, ज्यामुळे आंतर-विषय माहिती गळती शून्य राहते. LightGBM मध्ये संतुलित वर्ग भार, 150 वृक्ष, शिक्षण दर 0.08, 31 पाने आणि 50,000 बिन नमुने वापरले आहेत.
+
+\subsection{प्रस्तावित पद्धत}
+
+\subsubsection{40-वैशिष्ट्य नोंदणी आणि ऊर्जा DAG.}
+आम्ही प्रत्येक इपॉकमधून 40 वैशिष्ट्ये काढतो: \textbf{PPG/BVP (20)} मध्ये HR/IBI (मध्य/प्रमाणित विचलन, RMSSD, pNN50), वेल्च HRV (VLF/LF/HF, गुणोत्तर), अरैखिक HRV (SD1/SD2, गुणोत्तर, SampEn $m=2, r=0.2\sigma$), आकारविज्ञान (perfusion, शिखर आयाम मध्य/विचलन) आणि SQI (SNR, विषमता, कर्टोसिस); \textbf{ACC (12)} मध्ये परिमाण/हालचाल (मध्य, विचलन, कमाल, MAD, ENMO, ॲक्टिव्हिटी काउंट, झिरो क्रॉसिंग्ज), शरीरस्थिती (pitch, roll, $>15^\circ$ बदल) आणि वर्णक्रमीय रचना (प्रमुख वारंवारता, वर्णक्रमीय एन्ट्रॉपी); \textbf{EDA (4)} (1.0\,Hz लो-पास मध्य, विचलन, उतार, SCR शिखरे); \textbf{TEMP (3)} (मध्य, विचलन, उतार); आणि \textbf{CROSS (1)} (ACC--BVP सहसंबंध) यांचा समावेश आहे. तक्ता~\ref{tab:energy_dag} DAG खर्च (सापेक्ष एकके, mJ नव्हे) दर्शविते: \texttt{ppg\_bandpass} ($1.0$) चार सीमांत वैशिष्ट्यांना ($0.65$) ऊर्जा पुरवते, ज्यामध्ये स्थिर $29.14$ बेरजेतच \texttt{ppg\_snr} ($0.20$: वेल्च SNR/शिखर SQI) समाविष्ट आहे (दुहेरी मोजणी नाही; \texttt{ppg\_peaks\_ibi} व \texttt{ppg\_spectral\_fft} पेक्षा वेगळे). एकक तपासणीतून शून्य रिक्त-मास्क खर्च, एकदिशात्मकता (monotonicity) आणि उप-बेरीज गुणधर्म ($E(\mathbf{1})=29.14$) सिद्ध होतात.
+
+\begin{table}[t]
+\caption{गट-संरचित विश्लेषणात्मक ऊर्जा DAG नोंदणी (सापेक्ष एकके, mJ नव्हे).}
+\label{tab:energy_dag}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllr}
+\toprule
+\textbf{सेन्सर (खर्च)} & \textbf{सामायिक DSP नोड} & \textbf{अवलंबून वैशिष्ट्ये (\#)} & \textbf{नोड+सीमांत}\\
+\midrule
+ACC (1.0) & \texttt{acc\_mag\_filter} & परिमाण, ENMO, शरीरस्थिती (10) & $0.4 + 0.59$ \\
+          & \texttt{acc\_spectral\_fft} & प्रमुख वारंवारता, वर्ण.\ एन्ट्रॉपी (2) & $0.8 + 0.20$ \\
+TEMP (1.5) & \texttt{temp\_stats} & मध्य, विचलन, रेषीय उतार (3) & $0.2 + 0.15$ \\
+EDA (3.0) & \texttt{eda\_filter\_scr} & मध्य, विचलन, उतार, SCR शिखरे (4) & $0.6 + 0.30$ \\
+PPG (12.0) & \texttt{ppg\_bandpass} & पर्फ्युजन, SNR$^{a}$, विषमता, कर्ट.\ (4) & $1.0 + 0.65$ \\
+           & \texttt{ppg\_peaks\_ibi} & HR/IBI, RMSSD, SD1/2, SampEn (12) & $1.5 + 1.90$ \\
+           & \texttt{ppg\_spectral\_fft} & VLF, LF, HF, LF/HF गुणोत्तर (4) & $2.0 + 0.70$ \\
+ACC+PPG & \texttt{cross\_sync} & ACC--BVP सहसंबंध (1) & $0.5 + 0.15$ \\
+\midrule
+\multicolumn{3}{l}{\textbf{एकूण पूर्ण संच (4 सेन्सर्स, 8 सामायिक नोड्स, 40 वैशिष्ट्ये)}} & \textbf{29.14} \\
+\bottomrule
+\multicolumn{4}{l}{\footnotesize $^{a}$यामध्ये \texttt{ppg\_snr} ($0.20$) समाविष्ट असून रनटाइम SQI विफलतेवेळीही वापरले जाते.}
+\end{tabular}%
+}
+\end{table}
+
+\subsubsection{अर्थसंकल्पित निवडकर्ते आणि नेस्टेड NSGA-II.}
+पायाभूत तुलनेत (baselines) बहुसंख्य-वर्ग (majority-class), केवळ ACC (12 वैशिष्ट्ये, 2.99), केवळ PPG (20 वैशिष्ट्ये, 19.75) आणि 7-वैशिष्ट्यांची ACC हालचाल (1.75) यांचा समावेश आहे. $29.14$ च्या 10\,\%, 25\,\%, 50\,\% आणि 75\,\% ऊर्जा मर्यादेत आम्ही केवळ प्रशिक्षण-फोल्ड उपसंचांद्वारे (15,000 इपॉक्स) म्युच्युअल इन्फॉर्मेशन (MI) क्रमवारी लावून यादृच्छिक निवड, mRMR~\cite{peng2005} आणि ग्रीडी खर्च-कार्यक्षमता ($\mathrm{MI}_j/\Delta E_j$) यांचे मूल्यांकन करतो. बाह्य-चाचणी गळती टाळण्यासाठी, NSGA-II~\cite{deb2002} प्रत्येक बाह्य प्रशिक्षण फोल्डमध्ये अंतर्गत चार-स्तरीय विषय-गटबद्ध विभाजनाद्वारे ($\approx 60$ प्रशिक्षण, $\approx 20$ प्रमाणीकरण विषय) 40-बिट मास्क्स विकसित करतो ($N=32$, $G=18$, $p_c=0.9$, $p_m=1/40$, 6\,min/फोल्ड मर्यादा). 6\,min मर्यादेनंतर अतिरिक्त मास्क्सना दंडात्मक अप्रतिबंधित उद्दिष्टे $[0.99, 0.99, E(\mathbf{x})]$ दिली जातात आणि ते अंतिम आघाडीत प्रवेश करू शकत नाहीत; कॅशिंग पुनरावृत्ती टाळते, त्यामुळे बाह्य पुनरप्रशिक्षण आणि एक-वेळ बाह्य चाचणीसाठी केवळ मूल्यांकित अंतर्गत मास्क्स ($15$--$117$/फोल्ड) गैर-वर्चस्व आघाडीवर (non-dominated front) ठेवले जातात.
+
+\subsubsection{इपॉक-सीमा कार्यकारण 3-स्तरीय कॅस्केड.}
+ऑनलाइन कॅस्केड पूर्ण झालेल्या 30\,s विंडोंवर (भविष्यातील इपॉकची शून्य माहिती; नमुना-स्तरीय प्रवाही DSP पेक्षा वेगळे) इपॉक-सीमा कार्यकारण अनुकरण चालवते: Tier~0 (केवळ ACC, $E_0=2.99$), Tier~1 (ACC+PPG, $E_1=22.74$) आणि Tier~2 (बहु-माध्यम, $E_2=29.14$). श्रेणीवाढ एन्ट्रॉपी $H_t = -\sum_{c} p_{t,c}\log_2 p_{t,c}/\log_2 3$ वर आधारित आहे (Tier~1 साठी $H_0>h$; Tier~2 साठी $H_1>h$): (1) श्रेणीवाढ सक्रिय होईपर्यंत Tier~0 मध्ये SQI तपासला जात नाही; (2) PPG सक्रिय असताना ($\mathrm{tier}\in\{1,2\}$) प्रथम SQI तपासले जाते---ते अयशस्वी झाल्यास ड्वेल मर्यादा रद्द होते ($T_{\min}\!\leftarrow 0$), प्रणाली Tier~0 वर परत येते, HRV/EDA/TEMP/CROSS DSP थांबवते आणि ACC + PPG संपादन, बँडपास व SNR खर्च आकारते ($E_{\mathrm{SQI}}=16.19$: $2.99+12.0+1.0+0.20$); आणि (3) नवीन $0\!\rightarrow\!\{1,2\}$ संक्रमणात एकदा $+6.0$ वॉर्म-अप ($0.5\times 12.0$, $T_{\mathrm{warm}}=15$\,s) आकारून $T_{\min}=10$ ($5$\,min) निश्चित केले जाते, ज्यामध्ये तात्काळ SQI विफलतेवर $E_{\mathrm{SQI}}+6.0=22.19$ खर्च होऊन प्रणाली खाली येते. सर्व अपसरण प्रयोगांत हीच लेखापद्धती वापरली आहे.
+
+%------------------------------------------------
+\vspace{-4pt}
+\section{प्रणाली रचना}
+%------------------------------------------------
+
+आकृती~\ref{fig:arch} संपूर्ण कार्यप्रवाह दर्शवते: टप्पे~1--4 मध्ये ऑफलाइन पूर्वप्रक्रिया (विंडोअंतर्गत \texttt{filtfilt}), DAG तपासणी, स्तर प्रशिक्षण आणि नेस्टेड NSGA-II चालते; टप्पा~5 मध्ये इपॉक-सीमा कार्यकारण कॅस्केडसह गैर-कार्यकारण 5-इपॉक संदर्भ चालवला जातो.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.90\textwidth]{figures/fig0_architecture_mr.pdf}
+\caption{पाच-टप्प्यांची कार्यप्रणाली: ऑफलाइन विषय-गटबद्ध प्रशिक्षण आणि नेस्टेड त्रि-उद्देशीय NSGA-II शोध (वर), आणि कार्यकारण भौतिक-मर्यादा 3-स्तरीय कॅस्केड (खाली).}
+\label{fig:arch}
+\end{figure}
+
+%------------------------------------------------
+\vspace{-4pt}
+\section{निकाल आणि चर्चा}
+%------------------------------------------------
+
+\subsection{मूल्यांकन मापदंड}
+
+इपॉक सुसंगतता कोहेनचा $\kappa$ आणि Macro-F1 ने मोजली जाते:
+\begin{equation}
+\kappa = \frac{p_o - p_e}{1 - p_e}, \qquad
+\mathrm{Macro\text{-}F1} = \frac{1}{|C|}\sum_{c\in C}\frac{2\,\mathrm{TP}_c}{2\,\mathrm{TP}_c + \mathrm{FP}_c + \mathrm{FN}_c}.
+\end{equation}
+रात्र-स्तरीय क्लिनिकल त्रुटीसाठी TST MAE (min), SE MAE (\%) आणि एकत्रित सामान्यीकृत रचना MAE ($\mathrm{O}_2$, समीकरण~\eqref{eq:o2}) वापरली जातात. बाह्य-चाचणी 3D हायपरव्हॉल्यूम (Hypervolume) हे NSGA-II आणि यादृच्छिक मास्क्ससाठी $[1,1,1]$ खालील आकारमान ($\ge 1$ बिंदू वगळून) प्रति फोल्ड समान रीतीने $\mathrm{O}_1=1-\kappa$, $\mathrm{O}_2$ (समीकरण~\eqref{eq:o2}) आणि $\mathrm{O}_3=E(\mathbf{x})/29.14$ वापरून मोजते ($[0,1]^3$ मधील $100,000$ एकसमान मॉन्टे कार्लो नमुने/फोल्ड, स्थिर बीज). जोडलेल्या तुलनांमध्ये 95\,\% $t$-CI, कोहेनचा $d$ आणि द्वि-पक्षीय विल्कॉक्सन (Wilcoxon) चाचण्या नोंदविल्या आहेत.
+
+\subsection{प्रायोगिक निकाल}
+
+\subsubsection{पायाभूत तुलना आणि ऑप्टिकल सक्रियता अडथळा.}
+तक्ता~\ref{tab:comparison} आणि आकृती~\ref{fig:energy_tradeoff} दर्शवतात की केवळ ACC (2.99 एकके, $\kappa=0.164\pm0.030$, TST MAE $72.0$\,min) हे केवळ PPG पेक्षा (19.75 एकके, $\kappa=0.141\pm0.032$, TST MAE $81.6$\,min) $6.6\times$ कमी ऊर्जेवर सरस ठरते. पूर्ण संचाचा $\kappa=0.210$ हा निद्रा खंडितता व श्वसन अवरोध (sleep apnea) असलेल्या क्लिनिकल DREAMT मानदंडांशी~\cite{wang2024dreamt} सुसंगत आहे (निरोगी गटांतील $\kappa\approx0.65$ पेक्षा कमी). विशेष म्हणजे, mRMR (50\,\%), ग्रीडी (50\,\%) आणि ग्रीडी (75\,\%) हे तीनही एकाच 19-वैशिष्ट्यीय गैर-ऑप्टिकल उपसंचावर (ACC, EDA, TEMP; ऊर्जा $=8.74$) एकवटतात आणि $\kappa=0.203\pm0.025$ व Macro-F1 $=0.439\pm0.015$ साध्य करतात. यामुळे पूर्ण संचाच्या ($29.14$) तुलनेत \textbf{70.0\,\%} ऊर्जा वाचते, तर जोडलेला फरक $\Delta\kappa = -0.0070 \pm 0.0296$ (95\,\% CI $[-0.0366, +0.0226]$, $d=-0.293$, $W=5.0$, $p=0.625$, $2/5$ फोल्ड विजय) राहतो. $n=5$ फोल्ड्समुळे सांख्यिकीय शक्ती मर्यादित असते---$5/5$ सर्वसंमत विजयातही ($W=0$) किमान द्वि-पक्षीय विल्कॉक्सन $p=0.0625$ मिळतो (उदा., केवळ ACC $\Delta\kappa=-0.0460\pm0.0304$, $p=0.0625$)---त्यामुळे $p=0.625$ म्हणजे शून्य गृहीतक नाकारण्यास असमर्थता होय, समतुल्यतेचा पुरावा नव्हे. कोणतेही PPG वैशिष्ट्य जोडल्यास $12.0$-एकक सेन्सर, $1.0$-एकक बँडपास आणि $\ge 0.15$ सीमांत खर्च (गैर-ऑप्टिकल संचापेक्षा $+13.15$ विश्लेषणात्मक वाढ) येतो; त्यामुळे ग्रीडी (75\,\%) मर्यादा ($21.89 > 21.855$) ओलांडून $8.74$ वर थांबते, तर mRMR (75\,\%) सुरुवातीची PPG वैशिष्ट्ये ($10$--$17$, मध्य $13.8\pm3.6$) निवडते.
+
+\begin{table}[t]
+\caption{पाच-स्तरीय विषय-गटबद्ध तुलना (मध्य $\pm$ SD; ऊर्जा सापेक्ष एककांत, mJ मध्ये नव्हे).}
+\label{tab:comparison}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{पद्धत} & \textbf{\#वैशिष्ट्ये} & \textbf{ऊर्जा} & \textbf{कोहेनचा $\kappa$} & \textbf{Macro-F1} & \textbf{TST MAE (min)} & \textbf{रचना MAE} \\
+\midrule
+बहुसंख्य वर्ग & 0 & 0.00 & $0.000\pm0.000$ & $0.261\pm0.002$ & $100.6\pm3.0$ & $0.3765\pm0.0094$ \\
+केवळ ACC हालचाल & 7 & 1.75 & $0.153\pm0.021$ & $0.414\pm0.012$ & $53.8\pm4.7$ & $0.3768\pm0.0181$ \\
+केवळ ACC & 12 & 2.99 & $0.164\pm0.030$ & $0.412\pm0.020$ & $72.0\pm11.8$ & $0.3444\pm0.0259$ \\
+केवळ PPG & 20 & 19.75 & $0.141\pm0.032$ & $0.399\pm0.026$ & $81.6\pm4.8$ & $0.4385\pm0.0330$ \\
+mRMR / ग्रीडी (50\%) & 19 & 8.74 & $0.203\pm0.025$ & $0.439\pm0.015$ & $72.0\pm14.2$ & $0.3394\pm0.0307$ \\
+mRMR (75\%) & $13.8\pm3.6$ & 21.84 & $0.193\pm0.028$ & $0.433\pm0.013$ & $77.0\pm11.8$ & $0.3534\pm0.0259$ \\
+पूर्ण संच & 40 & 29.14 & $0.210\pm0.012$ & $0.444\pm0.008$ & $73.0\pm8.8$ & $0.3374\pm0.0199$ \\
+\midrule
+NSGA-II (Mid-E, फोल्ड 2)$^{a}$ & 22 & 23.53 & 0.216 & 0.435 & 74.6 & 0.3453 \\
+NSGA-II Knee (नेस्टेड 5-फोल्ड) & 17.0 & $22.44\pm1.28$ & $0.154\pm0.033$ & $0.404\pm0.023$ & $79.4\pm14.4$ & $0.3778\pm0.0312$ \\
+\midrule
+3-स्तरीय कॅस्केड ($h=0.65$) & गतिमान & $27.48\pm0.37$ & $0.210\pm0.013$ & $0.443\pm0.009$ & $73.8\pm9.3$ & $0.3388\pm0.0201$ \\
+3-स्तरीय कॅस्केड ($h=0.75$) & गतिमान & $26.30\pm0.71$ & $0.208\pm0.015$ & $0.442\pm0.010$ & $74.7\pm10.1$ & $0.3409\pm0.0214$ \\
+\bottomrule
+\multicolumn{7}{l}{\footnotesize $^{a}$फोल्ड~2 मधील एक प्रातिनिधिक बाह्य-चाचणी उकल (5 फोल्ड्समधील 48 एकत्रित उकलींपैकी); क्रॉस-फोल्ड SD लागू नाही.}
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.82\textwidth]{figures/fig1_energy_vs_kappa_tst_mr.pdf}
+\caption{48 नेस्टेड NSGA-II बाह्य-चाचणी उकली, 5-फोल्ड पायाभूत पद्धती आणि कार्यकारण कॅस्केड्ससाठी विश्लेषणात्मक गट ऊर्जा (सापेक्ष एकके, mJ नव्हे) विरुद्ध कोहेनचा $\kappa$ (डावीकडे) आणि रात्र-स्तरीय TST MAE (उजवीकडे).}
+\label{fig:energy_tradeoff}
+\end{figure}
+
+\subsubsection{नेस्टेड NSGA-II, संवेदनशीलता विश्लेषण आणि कालिक विचलन.}
+पाच फोल्ड्समध्ये नेस्टेड NSGA-II एकूण 48 बाह्य-चाचणी पॅरेटो उकली (10--25 वैशिष्ट्ये, ऊर्जा $20.18$--$27.53$, $\kappa \in [0.1026, 0.2158]$, TST $51.4$--$91.5$\,min) देते. अंतर्गत नि-बिंदू (knee) उकली अंतर्गत प्रमाणीकरणावर सरासरी $\kappa=0.187$ राहतात, परंतु बाह्य चाचणीवर $0.154\pm0.033$ पर्यंत सामान्यीकृत होतात ($\Delta\kappa=-0.0563\pm0.0488$, $d=-1.432$, $p=0.125$). बाह्य 3D हायपरव्हॉल्यूम ($0.0337$) हे $[0.2, 0.8]$ विरळतेवरील 30 स्वतंत्र यादृच्छिक मास्क्सपेक्षा ($0.0415$; आकृती~\ref{fig:temporal_hv}, उजवीकडे) मागे राहते, कारण 6\,min मर्यादेने अंतर्गत शोध सीमित केला (15--117 मूल्यमापने/फोल्ड; फोल्ड~3: 3 बिंदू, $\mathrm{HV}=0.0236$) आणि आंतर-विषय बदल रॅपर मास्क्सना बाधक ठरतो.
+
+दोन संवेदनशीलता तपासण्या या वर्तनाची पुष्टी करतात. $\mathrm{N3}/\allowbreak\mathrm{NREM}$ प्रॉक्सी गुणोत्तर बदलल्यास पूर्ण संचाचा $\mathrm{N3\%}$ MAE $4.27\,\%$ ($r=0.00$) आणि $5.74\,\%$ ($r_{\mathrm{tr}}\approx 0.052$) पासून $10.40\,\%$ ($r=0.15$) आणि $17.07\,\%$ ($r=0.25$) पर्यंत बदलतो, ज्यावरून विषय-स्तरीय $\mathrm{N3}$ विरळता ($3.38\,\%$) स्थिर प्रॉक्सीला मर्यादित करते हे दिसते. $\mathrm{PPG}{:}\mathrm{ACC}$ खर्च गुणोत्तर ($4{:}1$--$20{:}1$) बदलल्यास ग्रीडी (50\,\%) हे $8.74$ वर स्थिर राहते, तर ग्रीडी (75\,\%) हे PPG ($4{:}1$/$8{:}1$) वरून $8.74$ ($12{:}1$/$20{:}1$) कडे वळते; कॅस्केड बचत $5.4\,\%$--$6.3\,\%$ राहते. केंद्रित 5-इपॉक स्मूदिंग (आकृती~\ref{fig:temporal_hv}, डावीकडे) $\kappa$ वाढवते (पूर्ण संच: $0.210 \rightarrow 0.233$), पण TST MAE बिघडवते ($73.0 \rightarrow 79.6$\,min) आणि ते गैर-कार्यकारण (non-causal) आहे.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.80\textwidth]{figures/fig_final_temporal_and_significance_mr.pdf}
+\caption{डावीकडे: प्रति-इपॉक विरुद्ध 5-इपॉक कालिक स्मूदिंग (कोहेनचा $\kappa$, मध्य $\pm$ SD). उजवीकडे: बाह्य-चाचणी 3D हायपरव्हॉल्यूम विरुद्ध 30 स्वतंत्र यादृच्छिक मास्क्स.}
+\label{fig:temporal_hv}
+\end{figure}
+
+\subsubsection{कार्यकारण कॅस्केड कार्यक्षमता आणि स्विचिंग अपसरण.}
+$h=0.65$ वर कॅस्केड पूर्ण संचाएवढी अचूकता ($\kappa=0.210\pm0.013$) $27.48\pm0.37$ एककांवर राखते (5.7\,\% बचत; $27.7$ वॉर्म-अप्स, $73.0$ स्विचेस/रात्र). प्रथम प्रति रात्र सरासरी काढून एकत्रित केलेला स्तर वापर ($6.76\,\%, 3.07\,\%, 90.17\,\%$) $27.18$ स्थिर-अवस्था एकके देतो; $E_{\mathrm{SQI}}$ प्रति-रात्र विफलता भारासह हा खर्च $27.26$  (‘वॉर्म-अप नाही’) होतो आणि त्यावर $+0.21$--$0.22$ अमॉर्टाइझ्ड वॉर्म-अप/इपॉक जोडला जातो. $h=0.75$ वर ऊर्जा 9.8\,\% ने घटते ($26.30\pm0.71$; $32.1$ वॉर्म-अप्स, $90.9$ स्विचेस/रात्र). शून्य ड्वेल ($T_{\min}=0$) आवर्तन दुप्पट करून ($149.5$ स्विचेस/रात्र) $25.65$ गाठते; वॉर्म-अप वगळल्यास खर्च कमी दिसतो ($27.26$), तर SQI फॉलबॅक बंद केल्यास अचूकता न वाढता $27.50$ खर्च येतो (तक्ता~\ref{tab:ablations}).
+
+\begin{table}[htbp]
+\caption{कालिक स्मूदिंग आणि कार्यकारण कॅस्केड अपसरणे (सापेक्ष एकके, mJ नव्हे).}
+\label{tab:ablations}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+\textbf{रचना} & \textbf{सेटिंग} & \textbf{ऊर्जा} & \textbf{स्विचेस/रात्र} & \textbf{कोहेनचा $\kappa$} & \textbf{TST MAE (min)} & \textbf{रचना MAE} \\
+\midrule
+ग्रीडी 50\% (19) & प्रति-इपॉक & 8.74 & -- & $0.203\pm0.025$ & $72.0\pm14.2$ & $0.3394\pm0.0307$ \\
+ग्रीडी 50\% (19) & 5-इपॉक स्मूद & 8.74 & -- & $0.225\pm0.031$ & $77.1\pm17.1$ & $0.3383\pm0.0429$ \\
+पूर्ण संच (40) & प्रति-इपॉक & 29.14 & -- & $0.210\pm0.012$ & $73.0\pm8.8$ & $0.3374\pm0.0199$ \\
+पूर्ण संच (40) & 5-इपॉक स्मूद & 29.14 & -- & $0.233\pm0.015$ & $79.6\pm8.7$ & $0.3618\pm0.0451$ \\
+\midrule
+कॅस्केड ($h=0.65$) & पूर्ण मर्यादा & $27.48\pm0.37$ & 73.0 & $0.210\pm0.013$ & $73.8\pm9.3$ & $0.3388\pm0.0201$ \\
+कॅस्केड ($h=0.75$) & पूर्ण मर्यादा & $26.30\pm0.71$ & 90.9 & $0.208\pm0.015$ & $74.7\pm10.1$ & $0.3409\pm0.0214$ \\
+कॅस्केड ($h=0.65$) & ड्वेल नाही & $25.65\pm0.77$ & 149.5 & $0.210\pm0.015$ & $74.6\pm9.7$ & $0.3413\pm0.0205$ \\
+कॅस्केड ($h=0.65$) & वॉर्म-अप नाही & $27.26\pm0.47$ & 73.0 & $0.210\pm0.013$ & $73.8\pm9.3$ & $0.3388\pm0.0201$ \\
+कॅस्केड ($h=0.65$) & SQI फॉलबॅक नाही & $27.50\pm0.34$ & 61.6 & $0.210\pm0.013$ & $73.8\pm9.3$ & $0.3389\pm0.0201$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+%------------------------------------------------
+\vspace{-4pt}
+\section{फायदे आणि व्यावहारिक परिणाम}
+%------------------------------------------------
+
+हे निष्कर्ष कडक ऊर्जा मर्यादेत गैर-ऑप्टिकल संवेदनाला (70.0\,\% बचत, $\kappa=0.203$) आणि पूर्ण अचूकतेसाठी कार्यकारण PPG गेटिंगला पाठबळ देतात. प्रमुख मर्यादा पुढीलप्रमाणे आहेत: (1) बाह्य प्रमाणीकरणाशिवाय केवळ DREAMT डेटासेटवरील मूल्यांकन; (2) मध्यम $\kappa$ ($\approx 0.21$--$0.23$)~\cite{wang2024dreamt}; (3) मोजलेल्या mJ किंवा बॅटरी आयुष्याऐवजी विश्लेषणात्मक ऊर्जा एकके; (4) थेट N3 भाकिताऐवजी समूह-पूर्व $\widehat{\mathrm{N3\%}}$ अंदाज; (5) गैर-कार्यकारण विंडोअंतर्गत \texttt{filtfilt} आणि 5-इपॉक स्मूदिंग; आणि (6) $h=0.65$ वर 90.17\,\% Tier~2 वापर.
+
+%------------------------------------------------
+\vspace{-6pt}
+\section{निष्कर्ष आणि भविष्यातील व्याप्ती}
+%------------------------------------------------
+
+आम्ही गळती-मुक्त क्रॉस-व्हॅलिडेशनअंतर्गत 80,096 DREAMT इपॉक्सवर ऊर्जा-जागरूक निवड आणि इपॉक-सीमा कार्यकारण अनुकरणाचे परीक्षण केले. गट ऊर्जा मॉडेलिंगमधून 19-वैशिष्ट्यीय गैर-ऑप्टिकल संचापुढे ($8.74$) $13.15$-एकक विश्लेषणात्मक वाढ दिसून येते, ज्यामुळे 70.0\,\% बचत ($\kappa=0.203$) मिळून नेस्टेड NSGA-II ($\kappa=0.154$) पेक्षा सरस कामगिरी होते. इपॉक-सीमा कार्यकारण अनुकरणात कॅस्केड 5.7\,\%--9.8\,\% बचतीसह पूर्ण-संच $\kappa=0.210$ गाठते आणि स्विचिंग नियंत्रित करते ($73.0$ विरुद्ध $149.5$ स्विचेस/रात्र). हार्डवेअर ऊर्जा मोजलेली नसून भविष्यात बाह्य प्रमाणीकरण, बेंचटॉप मोजमाप, कार्यकारण IIR प्रवाही प्रक्रिया, गैर-ऑप्टिकल स्तर आणि TST-जागरूक स्मूदिंग जोडता येतील.
+\vspace{-6pt}
+
+%------------------------------------------------
+\begin{thebibliography}{10}
+
+\bibitem{birrer2024}
+Vera Birrer, Mohamed Elgendi, Olivier Lambercy, आणि Carlo Menon.
+\newblock परिधानयोग्य उपकरणांमधील निद्रा अवस्था वर्गीकरणाच्या विश्वासार्हतेचे मूल्यांकन (Evaluating reliability in wearable devices for sleep staging).
+\newblock \emph{npj Digital Medicine}, 7(1):74, 2024.
+
+\bibitem{walch2019}
+Olivia Walch, Yitong Huang, Daniel~B. Forger, आणि Cathy Goldstein.
+\newblock ग्राहकोपयोगी परिधानयोग्य उपकरणातील कच्च्या प्रवेग आणि फोटोप्लेथिस्मोग्राफी हृदयगती डेटावरून निद्रा अवस्था भाकित (Sleep stage prediction with raw acceleration and photoplethysmography heart rate data derived from a consumer wearable device).
+\newblock \emph{Sleep}, 42(12):zsz180, 2019.
+
+\bibitem{song2023}
+Tzu-An Song, Samadrita Roy~Chowdhury, Masoud Malekzadeh, Stephanie Harrison, Terri Blackwell~Hoge, Susan Redline, Katie~L. Stone, Richa Saxena, Shaun~M. Purcell, आणि Joyita Dutta.
+\newblock ॲक्टिग्राफी आणि हृदयगतीवरून कृत्रिम बुद्धिमत्ता-आधारित निद्रा अवस्था वर्गीकरण (AI-driven sleep staging from actigraphy and heart rate).
+\newblock \emph{PLOS ONE}, 18(5):e0285703, 2023.
+
+\bibitem{wang2024dreamt}
+Will~Ke Wang, Jiamu Yang, Leeor Hershkovich, Hayoung Jeong, B.~Chen, K.~Singh, A.~R. Roghanizad, M.~M.~H. Shandhi, A.~R. Spector, आणि Jessilyn Dunn.
+\newblock परिधानयोग्य निद्रा मापनातील असमानता दूर करणे: निद्रा विकार असलेल्या लोकसंख्येसाठी नवीन डेटासेट आणि नवीन पद्धती (Addressing wearable sleep tracking inequity: a new dataset and novel methods for a population with sleep disorders).
+\newblock \emph{Proceedings of Machine Learning Research (CHIL)} मध्ये, खंड 248, पृष्ठे 380--396, 2024.
+
+\bibitem{fonseca2023}
+Pedro Fonseca आणि इतर.
+\newblock क्लिनिकल लोकसंख्येमध्ये परिधानयोग्य निद्रा अवस्था वर्गीकरणासाठी संगणकीयदृष्ट्या कार्यक्षम अल्गोरिदम (A computationally efficient algorithm for wearable sleep staging in clinical populations).
+\newblock \emph{Scientific Reports}, 13(1):9730, 2023.
+
+\bibitem{peng2005}
+Hanchuan Peng, Fuhui Long, आणि Chris Ding.
+\newblock कमाल-अवलंबित्व, कमाल-प्रासंगिकता आणि किमान-पुनरावृत्ती या म्युच्युअल इन्फॉर्मेशन निकषांवर आधारित वैशिष्ट्य निवड (Feature selection based on mutual information criteria of max-dependency, max-relevance, and min-redundancy).
+\newblock \emph{IEEE Transactions on Pattern Analysis and Machine Intelligence}, 27(8):1226--1238, 2005.
+
+\bibitem{ghasemzadeh2015}
+Hassan Ghasemzadeh, Navid Amini, Ramyar Saeedi, आणि Majid Sarrafzadeh.
+\newblock परिधानयोग्य सेन्सर नेटवर्कमध्ये ऊर्जा-जागरूक संगणन: इष्टतम वैशिष्ट्य निवड (Power-aware computing in wearable sensor networks: an optimal feature selection).
+\newblock \emph{IEEE Transactions on Mobile Computing}, 14(4):800--812, 2015.
+
+\bibitem{wang2026physionet}
+Will~Ke Wang, Jiamu Yang, A.~Shetty, आणि Jessilyn Dunn.
+\newblock DREAMT: बहु-सेन्सर परिधानयोग्य तंत्रज्ञानाद्वारे वास्तविक-वेळ निद्रा अवस्था अंदाजासाठी डेटासेट (आवृत्ती 2.2.0).
+\newblock \emph{PhysioNet}, 2026.
+
+\bibitem{ke2017}
+Guolin Ke, Qi~Meng, Thomas Finley, Taifeng Wang, Wei Chen, Weidong Ma, Qiwei Ye, आणि Tie-Yan Liu.
+\newblock LightGBM: अत्यंत कार्यक्षम ग्रेडियंट बूस्टिंग डिसिजन ट्री (LightGBM: a highly efficient gradient boosting decision tree).
+\newblock \emph{Advances in Neural Information Processing Systems} मध्ये, खंड 30, पृष्ठे 3146--3154, 2017.
+
+\bibitem{deb2002}
+Kalyanmoy Deb, Amrit Pratap, Sameer Agarwal, आणि T.~Meyarivan.
+\newblock वेगवान आणि अभिजात बहु-उद्देशीय आनुवंशिक अल्गोरिदम: NSGA-II (A fast and elitist multiobjective genetic algorithm: NSGA-II).
+\newblock \emph{IEEE Transactions on Evolutionary Computation}, 6(2):182--197, 2002.
+
+\end{thebibliography}
+
+\end{document}

@@ -1,0 +1,137 @@
+=== SACQ Pipeline Started at 2026-12-09T15:20:35+05:30 (start_stage=3) ===
+[SKIP] Stage 1 - DREAMT Ingestion & QC
+[SKIP] Stage 2 - 40-Feature Extraction & Energy DAG
+[RUN] Stage 3 - 5-Fold Subject-Grouped Baselines (2026-12-09T15:20:35+05:30)
+/data/shenoy_workspace/Syncthing/Code/SACQ/src/s3_baselines_cv.py:221: Pandas4Warning: The inplace keyword in DataFrame.reset_index is deprecated and will be removed in a future version (PDEP-8).
+See https://pandas.pydata.org/docs/dev/whatsnew/v3.1.0.html#deprecation-inplace for more details.
+  df.reset_index(drop=True, inplace=True)
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3037: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[:, None]
+/data/shenoy_workspace/Syncthing/Code/SACQ/.venv/lib/python3.14/site-packages/numpy/lib/_function_base_impl.py:3038: RuntimeWarning: invalid value encountered in divide
+  c /= stddev[None, :]
+  [Stage 3] Fold 1/5 completed in 85.2s
+  [Stage 3] Fold 2/5 completed in 82.1s
+  [Stage 3] Fold 3/5 completed in 73.9s
+  [Stage 3] Fold 4/5 completed in 80.8s
+  [Stage 3] Fold 5/5 completed in 86.9s
+
+[Stage 3 Summary (5-Fold Mean)]
+                n_features  energy   kappa  macro_f1   tst_mae   se_mae  comp_arch_mae
+method                                                                                
+acc_only              12.0   2.990  0.1641    0.4119   72.0228  18.0969         0.3444
+full_set              40.0  29.140  0.2101    0.4439   73.0324  18.4399         0.3374
+greedy_10pct          11.0   2.890  0.1451    0.4036   76.4246  19.1780         0.3621
+greedy_25pct          15.0   4.840  0.1784    0.4214   75.1100  18.8957         0.3568
+greedy_50pct          19.0   8.740  0.2031    0.4387   71.9796  18.1625         0.3394
+greedy_75pct          19.0   8.740  0.2031    0.4387   71.9796  18.1625         0.3394
+mRMR_10pct            10.0   2.890  0.1550    0.4060   75.5063  18.9435         0.3570
+mRMR_25pct             9.0   7.240  0.1817    0.4251   74.2015  18.6940         0.3538
+mRMR_50pct            19.0   8.740  0.2031    0.4387   71.9796  18.1625         0.3394
+mRMR_75pct            13.8  21.840  0.1926    0.4331   76.9956  19.3735         0.3534
+majority_class         0.0   0.000  0.0000    0.2612  100.5561  25.3394         0.3765
+ppg_only              20.0  19.750  0.1414    0.3993   81.5572  20.4863         0.4385
+random_10pct          10.6   2.894  0.1542    0.4093   70.2436  17.6317         0.3549
+random_25pct          14.6   6.960  0.1694    0.4185   73.5794  18.6040         0.3654
+random_50pct          16.0   9.722  0.1831    0.4277   71.6696  18.1114         0.3604
+random_75pct          16.8  21.830  0.1572    0.4138   79.4177  20.0245         0.4020
+
+  Saved to: /data/shenoy_workspace/Syncthing/Code/SACQ/artifacts/baseline_5fold.csv (Elapsed: 409.0s)
+[DONE] Stage 3 - 5-Fold Subject-Grouped Baselines completed in 410s
+[RUN] Stage 4 - Tri-Objective NSGA-II Pareto Search (2026-12-09T15:27:25+05:30)
+/data/shenoy_workspace/Syncthing/Code/SACQ/src/s4_nsga2_pareto.py:125: Pandas4Warning: The inplace keyword in DataFrame.reset_index is deprecated and will be removed in a future version (PDEP-8).
+See https://pandas.pydata.org/docs/dev/whatsnew/v3.1.0.html#deprecation-inplace for more details.
+  df.reset_index(drop=True, inplace=True)
+  [Stage 4] Fold 1/5: 26 Pareto solutions, 241 cached evals (1081.6s)
+  [Stage 4] Fold 2/5: 16 Pareto solutions, 255 cached evals (1082.2s)
+  [Stage 4] Fold 3/5: 23 Pareto solutions, 200 cached evals (1085.2s)
+  [Stage 4] Fold 4/5: 11 Pareto solutions, 180 cached evals (1081.9s)
+  [Stage 4] Fold 5/5: 18 Pareto solutions, 194 cached evals (1082.6s)
+
+[Stage 4 Summary] Saved 89 Pareto solutions to /data/shenoy_workspace/Syncthing/Code/SACQ/artifacts/pareto_solutions.csv (Elapsed: 5413.8s)
+[DONE] Stage 4 - Tri-Objective NSGA-II Pareto Search completed in 5415s
+[RUN] Stage 5 - 3-Tier Cascade, Tables & Figures (2026-12-09T16:57:40+05:30)
+/data/shenoy_workspace/Syncthing/Code/SACQ/src/s5_cascade_plots.py:352: Pandas4Warning: The inplace keyword in DataFrame.reset_index is deprecated and will be removed in a future version (PDEP-8).
+See https://pandas.pydata.org/docs/dev/whatsnew/v3.1.0.html#deprecation-inplace for more details.
+  df.reset_index(drop=True, inplace=True)
+[Stage 5] Saved cascade results to /data/shenoy_workspace/Syncthing/Code/SACQ/artifacts/cascade_results.csv
+[Stage 5] Saved tables to /data/shenoy_workspace/Syncthing/Code/SACQ/artifacts/paper_tables.md and /data/shenoy_workspace/Syncthing/Code/SACQ/artifacts/paper_tables.tex
+[Stage 5] Saved 4 figures (PNG + PDF) to /data/shenoy_workspace/Syncthing/Code/SACQ/artifacts/figures
+[Stage 5] Completed in 92.3s
+[DONE] Stage 5 - 3-Tier Cascade, Tables & Figures completed in 93s
+=== SACQ Pipeline Finished at 2026-12-09T16:59:13+05:30 ===

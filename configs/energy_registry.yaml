@@ -1,0 +1,223 @@
+# Energy Registry & 40-Feature DAG (RELATIVE UNITS, NOT mJ)
+# All energy values are analytical relative energy units (RELATIVE UNITS, NOT mJ).
+# Physical sensor front-ends and shared preprocessing nodes are charged ONCE per active
+# group/node, not per individual feature. Marginal feature costs are added per active feature.
+
+version: "1.0"
+unit_note: "RELATIVE UNITS, NOT mJ"
+
+# Physical sensor front-end base costs (charged once if any feature using that sensor is active)
+sensors:
+  ACC: 1.0      # 3-axis accelerometer (ultra-low power)
+  TEMP: 1.5     # Skin temperature thermistor
+  EDA: 3.0      # Electrodermal activity (skin conductance)
+  PPG: 12.0     # Optical photoplethysmography (LED + photodiode)
+
+# Shared preprocessing node costs (charged once if any dependent feature is active)
+preprocessing_nodes:
+  acc_mag_filter:
+    sensor: ACC
+    cost: 0.4
+    description: "3-axis magnitude, gravity/ENMO & posture angle computation"
+  acc_spectral_fft:
+    sensor: ACC
+    cost: 0.8
+    description: "ACC magnitude Welch/FFT spectral estimation"
+  ppg_bandpass:
+    sensor: PPG
+    cost: 1.0
+    description: "0.5-3.5 Hz bandpass FIR/Butterworth filtering"
+  ppg_peaks_ibi:
+    sensor: PPG
+    cost: 1.5
+    description: "Systolic peak detection & IBI cleaning [300 ms, 2000 ms] with median-jump rejection"
+  ppg_spectral_fft:
+    sensor: PPG
+    cost: 2.0
+    description: "IBI/PPG spectral power estimation (VLF/LF/HF)"
+  eda_filter_scr:
+    sensor: EDA
+    cost: 0.6
+    description: "EDA lowpass filtering & SCR peak detection"
+  temp_stats:
+    sensor: TEMP
+    cost: 0.2
+    description: "TEMP epoch statistics & linear trend"
+  cross_sync:
+    sensor: null  # depends on both ACC and PPG
+    depends_on_sensors: [ACC, PPG]
+    cost: 0.5
+    description: "Cross-modal ACC-BVP correlation"
+
+# 40-Feature Registry across 5 domains:
+# PPG/BVP (20), ACC (12), EDA (4), TEMP (3), CROSS (1)
+features:
+  # --- PPG/BVP (20 features) ---
+  ppg_hr_mean:
+    domain: PPG
+    nodes: [ppg_bandpass, ppg_peaks_ibi]
+    marginal_cost: 0.1
+  ppg_hr_std:
+    domain: PPG
+    nodes: [ppg_bandpass, ppg_peaks_ibi]
+    marginal_cost: 0.1
+  ppg_ibi_mean:
+    domain: PPG
+    nodes: [ppg_bandpass, ppg_peaks_ibi]
+    marginal_cost: 0.1
+  ppg_ibi_std:
+    domain: PPG
+    nodes: [ppg_bandpass, ppg_peaks_ibi]
+    marginal_cost: 0.1
+  ppg_rmssd:
+    domain: PPG
+    nodes: [ppg_bandpass, ppg_peaks_ibi]
+    marginal_cost: 0.15
+  ppg_pnn50:
+    domain: PPG
+    nodes: [ppg_bandpass, ppg_peaks_ibi]
+    marginal_cost: 0.15
+  ppg_vlf_power:
+    domain: PPG
+    nodes: [ppg_bandpass, ppg_peaks_ibi, ppg_spectral_fft]
+    marginal_cost: 0.2
+  ppg_lf_power:
+    domain: PPG
+    nodes: [ppg_bandpass, ppg_peaks_ibi, ppg_spectral_fft]
+    marginal_cost: 0.2
+  ppg_hf_power:
+    domain: PPG
+    nodes: [ppg_bandpass, ppg_peaks_ibi, ppg_spectral_fft]
+    marginal_cost: 0.2
+  ppg_lf_hf_ratio:
+    domain: PPG
+    nodes: [ppg_bandpass, ppg_peaks_ibi, ppg_spectral_fft]
+    marginal_cost: 0.1
+  ppg_sd1:
+    domain: PPG
+    nodes: [ppg_bandpass, ppg_peaks_ibi]
+    marginal_cost: 0.15
+  ppg_sd2:
+    domain: PPG
+    nodes: [ppg_bandpass, ppg_peaks_ibi]
+    marginal_cost: 0.15
+  ppg_sd_ratio:
+    domain: PPG
+    nodes: [ppg_bandpass, ppg_peaks_ibi]
+    marginal_cost: 0.1
+  ppg_sample_entropy:
+    domain: PPG
+    nodes: [ppg_bandpass, ppg_peaks_ibi]
+    marginal_cost: 0.5
+  ppg_perfusion_index:
+    domain: PPG
+    nodes: [ppg_bandpass]
+    marginal_cost: 0.15
+  ppg_amplitude_mean:
+    domain: PPG
+    nodes: [ppg_bandpass, ppg_peaks_ibi]
+    marginal_cost: 0.15
+  ppg_amplitude_std:
+    domain: PPG
+    nodes: [ppg_bandpass, ppg_peaks_ibi]
+    marginal_cost: 0.15
+  ppg_snr:
+    domain: PPG
+    nodes: [ppg_bandpass]
+    marginal_cost: 0.2
+  ppg_skewness:
+    domain: PPG
+    nodes: [ppg_bandpass]
+    marginal_cost: 0.15
+  ppg_kurtosis:
+    domain: PPG
+    nodes: [ppg_bandpass]
+    marginal_cost: 0.15
+
+  # --- ACC (12 features) ---
+  acc_mag_mean:
+    domain: ACC
+    nodes: [acc_mag_filter]
+    marginal_cost: 0.05
+  acc_mag_std:
+    domain: ACC
+    nodes: [acc_mag_filter]
+    marginal_cost: 0.05
+  acc_mag_max:
+    domain: ACC
+    nodes: [acc_mag_filter]
+    marginal_cost: 0.05
+  acc_mag_mad:
+    domain: ACC
+    nodes: [acc_mag_filter]
+    marginal_cost: 0.05
+  acc_enmo_mean:
+    domain: ACC
+    nodes: [acc_mag_filter]
+    marginal_cost: 0.05
+  acc_activity_count:
+    domain: ACC
+    nodes: [acc_mag_filter]
+    marginal_cost: 0.05
+  acc_zero_crossings:
+    domain: ACC
+    nodes: [acc_mag_filter]
+    marginal_cost: 0.05
+  acc_pitch_mean:
+    domain: ACC
+    nodes: [acc_mag_filter]
+    marginal_cost: 0.08
+  acc_roll_mean:
+    domain: ACC
+    nodes: [acc_mag_filter]
+    marginal_cost: 0.08
+  acc_posture_changes:
+    domain: ACC
+    nodes: [acc_mag_filter]
+    marginal_cost: 0.08
+  acc_dominant_freq:
+    domain: ACC
+    nodes: [acc_mag_filter, acc_spectral_fft]
+    marginal_cost: 0.1
+  acc_spectral_entropy:
+    domain: ACC
+    nodes: [acc_mag_filter, acc_spectral_fft]
+    marginal_cost: 0.1
+
+  # --- EDA (4 features) ---
+  eda_mean:
+    domain: EDA
+    nodes: [eda_filter_scr]
+    marginal_cost: 0.05
+  eda_std:
+    domain: EDA
+    nodes: [eda_filter_scr]
+    marginal_cost: 0.05
+  eda_slope:
+    domain: EDA
+    nodes: [eda_filter_scr]
+    marginal_cost: 0.08
+  eda_scr_peaks:
+    domain: EDA
+    nodes: [eda_filter_scr]
+    marginal_cost: 0.12
+
+  # --- TEMP (3 features) ---
+  temp_mean:
+    domain: TEMP
+    nodes: [temp_stats]
+    marginal_cost: 0.05
+  temp_std:
+    domain: TEMP
+    nodes: [temp_stats]
+    marginal_cost: 0.05
+  temp_slope:
+    domain: TEMP
+    nodes: [temp_stats]
+    marginal_cost: 0.05
+
+  # --- CROSS (1 feature) ---
+  cross_acc_bvp_corr:
+    domain: CROSS
+    nodes: [acc_mag_filter, ppg_bandpass, cross_sync]
+    marginal_cost: 0.15

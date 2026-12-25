@@ -1,0 +1,286 @@
+\documentclass{lncsdummy}
+
+% ============================================================
+% SAQC 2027 / VJTI -- Conference Manuscript
+% ============================================================
+\usepackage{cite}
+\usepackage{hyperref}
+\usepackage{graphicx}
+\usepackage{amsmath}
+\usepackage{amssymb}
+\usepackage{booktabs}
+\usepackage{array}
+\usepackage{url}
+\usepackage{subcaption}
+
+\hypersetup{
+    colorlinks=true,
+    linkcolor=blue,
+    citecolor=blue,
+    urlcolor=blue
+}
+
+\setcounter{page}{1}
+\setlength{\textfloatsep}{5.5pt plus 1.5pt minus 1.5pt}
+\setlength{\intextsep}{5.5pt plus 1.5pt minus 1.5pt}
+\captionsetup{skip=2.5pt}
+
+\makeatletter
+\fancypagestyle{lncstitle}{
+    \fancyhf{}
+    \renewcommand{\headrulewidth}{0pt}
+    \fancyfoot[C]{\footnotesize\begin{minipage}{\textwidth}\raggedright
+      \lncs@confinfo\end{minipage}}
+}
+\fancypagestyle{lncsheadings}{
+    \fancyhf{}
+    \renewcommand{\headrulewidth}{0pt}
+    \fancyhead[R]{\small\lncs@titlerunning\hspace{1.6cm}\thepage}
+}
+\pagestyle{lncsheadings}
+\makeatother
+
+% ---------------- Running heads & conference info ----------------
+\titlerunning{Energy-Aware Wearable Sleep Staging}
+\authorrunning{}
+\conferenceinfo{Submitted to ADVANCED COMPUTING (SAQC-2027), Veermata Jijabai Technological Institute, Mumbai, 2027.}
+
+% ---------------- Title, authors, affiliation ----------------
+\title{Energy-Aware Multi-Objective Feature Selection and Physical-Constraint Adaptive Sensing for Wearable Sleep Staging}
+
+\author{
+Adithya Ramesh Shenoy and Dr.\ Sandip Shingade
+}
+
+\institute{
+Department of Computer Engineering \& Information Technology,\\
+Veermata Jijabai Technological Institute, Mumbai, India\\
+\email{arshenoy\_m25@ce.vjti.ac.in}
+}
+
+\begin{document}
+
+\maketitle
+
+%------------------------------------------------
+\begin{abstract}
+Wrist-worn sleep staging devices face steep energy constraints because optical photoplethysmography (PPG) draws far more power than three-axis accelerometry (ACC). Standard classifiers nonetheless run every sensor continuously, ignoring shared preprocessing pipelines and night-level sleep architecture errors. We evaluate a five-stage framework on 100 clinical subjects (80,096 30-second epochs) from the DREAMT 64\,Hz dataset under five-fold subject-grouped cross-validation. A directed acyclic graph (DAG) analytical energy model---expressed strictly in relative units rather than physical millijoules---charges sensors and shared DSP nodes once per active group across 40 features. Nested tri-objective NSGA-II minimizes epoch loss ($1-\kappa$), composite normalized error across six clinical metrics, and group energy using only inner training splits. In parallel, a causal three-tier entropy-gated cascade simulates sequential sensing under 15\,s warm-up latency, 5\,min dwell hysteresis, and Signal Quality Index (SQI) fallback. Under this protocol, ACC-only sensing (2.99 units, $\kappa=0.164$) outperforms PPG-only (19.75 units, $\kappa=0.141$) at 6.6$\times$ lower energy. A 19-feature non-optical subset saves 70.0\,\% energy (8.74 vs.\ 29.14 units) with $\kappa=0.203$ (vs.\ $0.210$, $p=0.625$). The causal cascade matches full-set accuracy ($\kappa=0.210$) while reducing energy by 5.7\,\%--9.8\,\%. Epoch $\kappa$ and sleep-time error diverge across subsets and smoothing, underscoring joint multi-objective evaluation.
+\end{abstract}
+
+\keywords{
+Wearable Sleep Staging \keywordsep
+Multi-Objective Optimization \keywordsep
+Group-Structured Energy Model \keywordsep
+Adaptive Sensing Cascade
+}
+
+%------------------------------------------------
+\section{Introduction}
+%------------------------------------------------
+
+Out-of-lab sleep assessment relies on wrist-worn wearables combining inertial and physiological sensors as scalable alternatives to polysomnography (PSG)~\cite{birrer2024,walch2019}. Modern devices capture multi-channel streams, including three-axis accelerometry (ACC), optical photoplethysmography (PPG) or blood volume pulse (BVP), electrodermal activity (EDA), and skin temperature (TEMP). Yet automated staging pipelines generally operate every sensor continuously~\cite{song2023,wang2024dreamt}. In clinical cohorts with fragmented sleep and motion artifacts, continuous optical acquisition severely limits battery life~\cite{birrer2024,fonseca2023}.
+
+Two methodological gaps persist in prior work. First, conventional feature selectors assign independent additive costs per feature~\cite{peng2005} or rely on graph models without explicitly amortizing multi-stage DSP pipelines~\cite{ghasemzadeh2015}. Activating even one heart-rate variability (HRV) feature incurs the full optical front-end cost and bandpass filtering overhead, whereas extra features from the same node add small marginal costs. Second, wearable sleep studies primarily optimize epoch-wise agreement such as Cohen's $\kappa$~\cite{walch2019,fonseca2023}. Higher epoch $\kappa$, however, does not guarantee lower error in night-level clinical endpoints---Total Sleep Time (TST), Sleep Efficiency (SE), Sleep Onset Latency (SOL), or Wake After Sleep Onset (WASO)---because asymmetric stage errors accumulate overnight.
+
+We address both gaps through a leak-free, five-stage pipeline on the clinical DREAMT 64\,Hz dataset~\cite{wang2024dreamt,wang2026physionet}, pairing an analytical group-energy DAG with nested multi-objective search and causal runtime gating. Our main contributions are:
+\begin{itemize}
+\item We introduce a group-structured analytical energy DAG spanning 40 multi-modal features across five domains (PPG, ACC, EDA, TEMP, and cross-modal correlation) that amortizes shared sensor front-ends and DSP nodes once per active group.
+\item We formulate a leak-free nested tri-objective NSGA-II search under five-fold subject-grouped cross-validation to minimize epoch loss ($1-\kappa$), six-endpoint sleep architecture error, and group energy, benchmarked against budgeted mRMR, greedy cost-efficiency, and independent random subsets.
+\item We design a causal three-tier dynamic cascade (ACC-Only, ACC+PPG, Multi-Modal) governed by predictive entropy, 15\,s optical warm-up latency, 5\,min dwell hysteresis, and causal SQI fallback, with switching-rate ablations and sensitivity checks.
+\end{itemize}
+
+%------------------------------------------------
+\section{Problem Description and Proposed Approach}
+%------------------------------------------------
+
+Let $\mathbf{z}_{s,t} \in (\mathbb{R} \cup \{\mathrm{NaN}\})^{D}$ denote the $D=40$ feature vector for 30-second epoch $t \in \{1,\dots,T_s\}$ of subject $s$, with ground-truth label $y_{s,t} \in C = \{\text{Wake}, \text{NREM}, \text{REM}\}$. A binary mask $\mathbf{x} \in \{0,1\}^{D}$ selects active features $\mathcal{F}(\mathbf{x}) = \{j : x_j = 1\}$. Given subject-disjoint splits $\mathcal{S}_{\mathrm{tr}} \cap \mathcal{S}_{\mathrm{te}} = \emptyset$, classifier $f_\theta$ trained on $\mathcal{F}(\mathbf{x})$ produces stage predictions $\hat{y}_{s,t}(\mathbf{x})$ and probabilities $\mathbf{p}_{s,t}(\mathbf{x}) \in [0,1]^{3}$.
+
+We pose static feature selection as a tri-objective minimization problem:
+\begin{equation}
+\min_{\mathbf{x} \in \{0,1\}^{D} \setminus \{\mathbf{0}\}} \quad
+\mathbf{F}(\mathbf{x}) = \big[\, \mathrm{O}_1(\mathbf{x}),\; \mathrm{O}_2(\mathbf{x}),\; \mathrm{O}_3(\mathbf{x}) \,\big]^{\top},
+\label{eq:triobj}
+\end{equation}
+where the three objectives jointly assess epoch agreement, night-level clinical error, and group-structured energy:
+\begin{align}
+\mathrm{O}_1(\mathbf{x}) &= 1 - \kappa\!\left(\{y_{s,t}, \hat{y}_{s,t}(\mathbf{x})\}_{s\in\mathcal{S}_{\mathrm{eval}}}\right), \label{eq:o1}\\
+\mathrm{O}_2(\mathbf{x}) &= \frac{1}{6} \sum_{k \in \mathcal{M}} \frac{1}{\sigma_k \, |\mathcal{S}_{\mathrm{eval}}|} \sum_{s \in \mathcal{S}_{\mathrm{eval}}} \left| M_k^{\mathrm{gt}}(s) - M_k^{\mathrm{pr}}(s; \mathbf{x}) \right|, \label{eq:o2}\\
+\mathrm{O}_3(\mathbf{x}) &= \sum_{u \in \mathcal{U}(\mathbf{x})} c_{\mathrm{sens}}(u) + \sum_{v \in \mathcal{V}(\mathbf{x})} c_{\mathrm{node}}(v) + \sum_{j=1}^{D} x_j \, c_{\mathrm{feat}}(j). \label{eq:o3}
+\end{align}
+Here $\mathcal{S}_{\mathrm{eval}}$ is the inner validation split ($\mathcal{S}_{\mathrm{val}} \subset \mathcal{S}_{\mathrm{tr}}$) during NSGA-II search and the held-out outer test split ($\mathcal{S}_{\mathrm{te}}$) at evaluation, and $\mathcal{M} = \{\mathrm{TST},\allowbreak \mathrm{SE},\allowbreak \mathrm{SOL},\allowbreak \mathrm{WASO},\allowbreak \mathrm{REM\%},\allowbreak \mathrm{N3\%}\}$ lists the six endpoints in $\mathrm{O}_2$. For each subject sequence $\{s_t\}_{t=1}^{T}$ of 30\,s epochs ($\mathrm{Wake}=0$, $\mathrm{NREM}=1$, $\mathrm{REM}=2$; $N_{\mathrm{sleep}} = \sum_{t=1}^{T}\mathbb{I}[s_t \ne 0]$, first 1-indexed sleep epoch $t_0$), $\mathrm{TST} = 0.5 N_{\mathrm{sleep}}$, $\mathrm{SE} = 100\,\mathrm{TST}/(0.5T)$, $\mathrm{SOL} = 0.5\,(t_0 - 1)$, $\mathrm{WASO} = 0.5\sum_{t=t_0}^{T}\mathbb{I}[s_t=0]$ ($\mathrm{SOL}=0.5T$, $\mathrm{WASO}=0$ if $N_{\mathrm{sleep}}=0$), $\mathrm{REM\%} = 100\,N_{\mathrm{REM}}/\max(N_{\mathrm{sleep}},1)$, and $\widehat{\mathrm{N3\%}} = 100\,r_{\mathrm{tr}}\,N_{\mathrm{NREM}}/\max(N_{\mathrm{sleep}},1)$. Predicting three classes (not $\mathrm{N3}$ directly), $\widehat{\mathrm{N3\%}}$ scales predicted $\mathrm{NREM}$ via training-fold-only cohort ratio $r_{\mathrm{tr}}$ (ground truth uses 5-class $\mathrm{N3}$). Eq.~\eqref{eq:o2} scales $\sigma_k$ are $\{480\,\text{min}, 100\,\%, 60\,\text{min}, 120\,\text{min}, 25\,\%, 25\,\%\}$; Eq.~\eqref{eq:o3} measures sensors $\mathcal{U}(\mathbf{x})$ and nodes $\mathcal{V}(\mathbf{x})$ in analytical relative units (not mJ).
+
+%------------------------------------------------
+\section{Methodology}
+%------------------------------------------------
+
+\subsection{Dataset and Preprocessing}
+
+Experiments use the DREAMT 64\,Hz dataset (v2.2.0)~\cite{wang2024dreamt,wang2026physionet}, containing wrist signals (BVP/PPG, 3-axis ACC, EDA, TEMP) and PSG 30\,s labels across 100 sleep-clinic subjects. Stripping pre-sleep Preparation (\texttt{P}) epochs while keeping nocturnal Wake (\texttt{W}) yields 80,096 valid epochs (1,920 samples/epoch). Five-class AASM labels (Wake: 20,108; N1: 8,824; N2: 40,058; N3: 2,704; REM: 8,402) map to Wake (20,108; 25.1\,\%), NREM (51,586; 64.4\,\%), and REM (8,402; 10.5\,\%).
+
+Offline SQI applies a 4th-order zero-phase Butterworth bandpass filter ($0.5$--$3.5$\,Hz) and Welch PSD (\texttt{nperseg}=512) per isolated, finished 30\,s epoch buffer (1,920 samples, zero inter-epoch lookahead); real-time streaming would substitute causal IIR filtering (e.g., \texttt{sosfilt}) for intra-window \texttt{filtfilt}. Cardiac power ($0.5$--$3.5$\,Hz) vs.\ noise ($>5.0$\,Hz) passes if $\mathrm{SNR} \ge 0$\,dB with $\ge 3$ peaks (spacing $\ge 0.3$\,s, prominence $>0.2\,\sigma_{\mathrm{filt}}$), keeping 79,468 PPG-valid epochs (99.2\,\%). Invalid PPG epochs and corrupted inter-beat intervals (outside $[300, 2000]\,\text{ms}$ or $>35\,\%$ median jump) remain \texttt{NaN} rather than zero-imputed. Overall feature missingness averages 1.34\,\% (0.00\,\% ACC/EDA/TEMP; 0.78\,\%--0.81\,\% PPG; 1.04\,\% cross-modal; 37.67\,\% 30\,s IBI sample entropy without 3-beat matches), routed natively by LightGBM~\cite{ke2017}.
+
+Validation uses five-fold stratified group cross-validation by subject ID (19--21 test subjects and 15,496--16,677 test epochs per fold), ensuring zero inter-subject leakage. LightGBM uses balanced class weights, 150 trees, learning rate 0.08, 31 leaves, and 50,000 bin samples.
+
+\subsection{Proposed Method}
+
+\subsubsection{40-Feature Registry and Energy DAG.}
+We extract 40 features per epoch: \textbf{PPG/BVP (20)} covering HR/IBI (mean/std, RMSSD, pNN50), Welch HRV (VLF/LF/HF, ratio), nonlinear HRV (SD1/SD2, ratio, SampEn $m=2, r=0.2\sigma$), morphology (perfusion, peak amp.\ mean/std), and SQI (SNR, skew, kurt.); \textbf{ACC (12)} covering magnitude/activity (mean, std, max, MAD, ENMO, activity count, zero crossings), posture (pitch, roll, changes $>15^\circ$), and spectral structure (dominant freq., spectral entropy); \textbf{EDA (4)} (1.0\,Hz low-pass mean, std, slope, SCR peaks); \textbf{TEMP (3)} (mean, std, slope); and \textbf{CROSS (1)} (ACC--BVP correlation). Table~\ref{tab:energy_dag} lists DAG costs (relative units, not mJ): \texttt{ppg\_bandpass} ($1.0$) feeds four marginals totaling $0.65$, including \texttt{ppg\_snr} ($0.20$: Welch SNR/peak SQI) inside the static $29.14$ total (no double-counting; distinct from \texttt{ppg\_peaks\_ibi}, \texttt{ppg\_spectral\_fft}). Unit checks confirm zero empty-mask cost, monotonicity, and subadditivity ($E(\mathbf{1})=29.14$).
+
+\begin{table}[t]
+\caption{Group-Structured Analytical Energy DAG Registry (Relative Units, NOT mJ).}
+\label{tab:energy_dag}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lllr}
+\toprule
+\textbf{Sensor (Cost)} & \textbf{Shared DSP Node} & \textbf{Dependent Features (\#)} & \textbf{Node+Marg.}\\
+\midrule
+ACC (1.0) & \texttt{acc\_mag\_filter} & Magnitude, ENMO, posture (10) & $0.4 + 0.59$ \\
+          & \texttt{acc\_spectral\_fft} & Dominant freq., spec.\ entropy (2) & $0.8 + 0.20$ \\
+TEMP (1.5) & \texttt{temp\_stats} & Mean, std, linear slope (3) & $0.2 + 0.15$ \\
+EDA (3.0) & \texttt{eda\_filter\_scr} & Mean, std, slope, SCR peaks (4) & $0.6 + 0.30$ \\
+PPG (12.0) & \texttt{ppg\_bandpass} & Perfusion, SNR$^{a}$, skew, kurt.\ (4) & $1.0 + 0.65$ \\
+           & \texttt{ppg\_peaks\_ibi} & HR/IBI, RMSSD, SD1/2, SampEn (12) & $1.5 + 1.90$ \\
+           & \texttt{ppg\_spectral\_fft} & VLF, LF, HF, LF/HF ratio (4) & $2.0 + 0.70$ \\
+ACC+PPG & \texttt{cross\_sync} & ACC--BVP correlation (1) & $0.5 + 0.15$ \\
+\midrule
+\multicolumn{3}{l}{\textbf{Total Full Set (4 Sensors, 8 Shared Nodes, 40 Features)}} & \textbf{29.14} \\
+\bottomrule
+\multicolumn{4}{l}{\footnotesize $^{a}$Includes \texttt{ppg\_snr} ($0.20$), also invoked on runtime SQI aborts.}
+\end{tabular}%
+}
+\end{table}
+
+\subsubsection{Budgeted Selectors and Nested NSGA-II.}
+Baselines include majority-class, ACC-only (12 feats, 2.99), PPG-only (20 feats, 19.75), and 7-feature ACC activity (1.75). Under budgets of 10\,\%, 25\,\%, 50\,\%, and 75\,\% of $29.14$, we evaluate random selection, mRMR~\cite{peng2005}, and greedy cost-efficiency ($\mathrm{MI}_j/\Delta E_j$) using training-fold subsamples (15,000 epochs) for MI ranking only. To prevent outer-test leakage, NSGA-II~\cite{deb2002} runs inside each outer training fold via an inner four-fold subject-grouped split ($\approx 60$ train, $\approx 20$ val subjects), evolving 40-bit masks ($N=32$, $G=18$, $p_c=0.9$, $p_m=1/40$, 6\,min/fold cap). After the 6\,min cap, extra masks get penalized uncached objectives $[0.99, 0.99, E(\mathbf{x})]$ and cannot enter the final front; caching skips duplicates, keeping only evaluated inner masks ($15$--$117$/fold) from the non-dominated front for outer retraining and one-shot outer testing.
+
+\subsubsection{Epoch-Boundary Causal 3-Tier Cascade.}
+The online cascade runs an epoch-boundary causal simulation across completed 30\,s windows (zero future-epoch access; distinct from sample-level streaming DSP) over Tier~0 (ACC-Only, $E_0=2.99$), Tier~1 (ACC+PPG, $E_1=22.74$), and Tier~2 (Multi-Modal, $E_2=29.14$). Escalation uses entropy $H_t = -\sum_{c} p_{t,c}\log_2 p_{t,c}/\log_2 3$ ($H_0>h$ for Tier~1; $H_1>h$ for Tier~2): (1) SQI is unchecked in Tier~0 unless escalation triggers; (2) when PPG is active ($\mathrm{tier}\in\{1,2\}$), SQI runs first---on failure, dwell overrides ($T_{\min}\!\leftarrow 0$), it drops to Tier~0, aborts HRV/EDA/TEMP/CROSS DSP, and bills ACC + PPG acquisition, bandpass, and SNR ($E_{\mathrm{SQI}}=16.19$: $2.99+12.0+1.0+0.20$); and (3) fresh $0\!\rightarrow\!\{1,2\}$ pays $+6.0$ warm-up ($0.5\times 12.0$, $T_{\mathrm{warm}}=15$\,s) once and sets $T_{\min}=10$ ($5$\,min), billing $E_{\mathrm{SQI}}+6.0=22.19$ and falling back on immediate SQI failure. Ablations share this accounting.
+
+%------------------------------------------------
+\vspace{-4pt}
+\section{System Architecture}
+%------------------------------------------------
+
+Fig.~\ref{fig:arch} summarizes the workflow: Stages~1--4 run offline preprocessing (intra-window \texttt{filtfilt}), DAG checks, tier training, and nested NSGA-II; Stage~5 runs the epoch-boundary causal cascade alongside a non-causal 5-epoch reference.
+
+\begin{figure}[h!]
+\centering
+\includegraphics[width=0.86\textwidth]{figures/fig0_architecture.pdf}
+\caption{Five-stage pipeline: offline subject-grouped training and nested tri-objective NSGA-II search (top), paired with the causal physical-constraint 3-tier cascade (bottom).}
+\label{fig:arch}
+\end{figure}
+
+%------------------------------------------------
+\vspace{-4pt}
+\section{Results and Discussion}
+%------------------------------------------------
+
+\subsection{Evaluation Metrics}
+
+Epoch agreement is measured by Cohen's $\kappa$ and Macro-F1:
+\begin{equation}
+\kappa = \frac{p_o - p_e}{1 - p_e}, \qquad
+\mathrm{Macro\text{-}F1} = \frac{1}{|C|}\sum_{c\in C}\frac{2\,\mathrm{TP}_c}{2\,\mathrm{TP}_c + \mathrm{FP}_c + \mathrm{FN}_c}.
+\end{equation}
+Night-level clinical error uses TST MAE (min), SE MAE (\%), and Composite Normalized Architecture MAE ($\mathrm{O}_2$, Eq.~\eqref{eq:o2}). Outer-test 3D Hypervolume computes per-fold volume below $[1,1,1]$ (excluding points $\ge 1$) identically for NSGA-II and random masks using $\mathrm{O}_1=1-\kappa$, $\mathrm{O}_2$ (Eq.~\eqref{eq:o2}), and $\mathrm{O}_3=E(\mathbf{x})/29.14$ ($100,000$ uniform $[0,1]^3$ Monte Carlo samples/fold, fixed seed). Paired comparisons report 95\,\% $t$-CIs, Cohen's $d$, and two-sided Wilcoxon tests.
+
+\subsection{Experimental Results}
+
+\subsubsection{Baselines and the Optical Activation Barrier.}
+Table~\ref{tab:comparison} and Fig.~\ref{fig:energy_tradeoff} show that ACC-Only (2.99 units, $\kappa=0.164\pm0.030$, TST MAE $72.0$\,min) outperforms PPG-Only (19.75 units, $\kappa=0.141\pm0.032$, TST MAE $81.6$\,min) at $6.6\times$ lower energy. Full-set $\kappa=0.210$ aligns with clinical-cohort DREAMT benchmarks~\cite{wang2024dreamt} under sleep fragmentation and apnea (lower than healthy-cohort $\kappa\approx0.65$). Notably, mRMR (50\,\%), Greedy (50\,\%), and Greedy (75\,\%) converge to the same 19-feature non-optical subset (ACC, EDA, TEMP; Energy $=8.74$), reaching $\kappa=0.203\pm0.025$ and Macro-F1 $=0.439\pm0.015$. That cuts energy by \textbf{70.0\,\%} vs.\ Full Set ($29.14$) with paired $\Delta\kappa = -0.0070 \pm 0.0296$ (95\,\% CI $[-0.0366, +0.0226]$, $d=-0.293$, $W=5.0$, $p=0.625$, $2/5$ fold wins). Because $n=5$ folds gives low power---even $5/5$ unanimous wins ($W=0$) yield minimum two-sided Wilcoxon $p=0.0625$ (e.g., ACC-Only $\Delta\kappa=-0.0460\pm0.0304$, $p=0.0625$)---$p=0.625$ shows failure to reject the null rather than equivalence. Adding any PPG feature incurs the $12.0$-unit sensor and $1.0$-unit bandpass plus $\ge 0.15$ marginal cost ($+13.15$ analytical increment over the non-optical set), pushing Greedy from $8.74$ to $21.89 > 21.855$ and halting it at $8.74$, whereas mRMR (75\,\%) picks early PPG features ($10$--$17$, mean $13.8\pm3.6$).
+
+\begin{table}[t]
+\caption{Five-Fold Subject-Grouped Comparison (Mean $\pm$ SD; Energy in Relative Units, NOT mJ).}
+\label{tab:comparison}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{lcccccc}
+\toprule
+\textbf{Method} & \textbf{\#Feats} & \textbf{Energy} & \textbf{Cohen's $\kappa$} & \textbf{Macro-F1} & \textbf{TST MAE (min)} & \textbf{Arch.\ MAE} \\
+\midrule
+Majority Class & 0 & 0.00 & $0.000\pm0.000$ & $0.261\pm0.002$ & $100.6\pm3.0$ & $0.3765\pm0.0094$ \\
+ACC Activity-Only & 7 & 1.75 & $0.153\pm0.021$ & $0.414\pm0.012$ & $53.8\pm4.7$ & $0.3768\pm0.0181$ \\
+ACC-Only & 12 & 2.99 & $0.164\pm0.030$ & $0.412\pm0.020$ & $72.0\pm11.8$ & $0.3444\pm0.0259$ \\
+PPG-Only & 20 & 19.75 & $0.141\pm0.032$ & $0.399\pm0.026$ & $81.6\pm4.8$ & $0.4385\pm0.0330$ \\
+mRMR / Greedy (50\%) & 19 & 8.74 & $0.203\pm0.025$ & $0.439\pm0.015$ & $72.0\pm14.2$ & $0.3394\pm0.0307$ \\
+mRMR (75\%) & $13.8\pm3.6$ & 21.84 & $0.193\pm0.028$ & $0.433\pm0.013$ & $77.0\pm11.8$ & $0.3534\pm0.0259$ \\
+Full Set & 40 & 29.14 & $0.210\pm0.012$ & $0.444\pm0.008$ & $73.0\pm8.8$ & $0.3374\pm0.0199$ \\
+\midrule
+NSGA-II (Mid-E, Fold 2)$^{a}$ & 22 & 23.53 & 0.216 & 0.435 & 74.6 & 0.3453 \\
+NSGA-II Knee (Nested 5-Fold) & 17.0 & $22.44\pm1.28$ & $0.154\pm0.033$ & $0.404\pm0.023$ & $79.4\pm14.4$ & $0.3778\pm0.0312$ \\
+\midrule
+3-Tier Cascade ($h=0.65$) & Dyn. & $27.48\pm0.37$ & $0.210\pm0.013$ & $0.443\pm0.009$ & $73.8\pm9.3$ & $0.3388\pm0.0201$ \\
+3-Tier Cascade ($h=0.75$) & Dyn. & $26.30\pm0.71$ & $0.208\pm0.015$ & $0.442\pm0.010$ & $74.7\pm10.1$ & $0.3409\pm0.0214$ \\
+\bottomrule
+\multicolumn{7}{l}{\footnotesize $^{a}$Single representative outer-test solution from Fold~2 (of 48 pooled outer solutions across 5 folds); no cross-fold SD applies.}
+\end{tabular}%
+}
+\end{table}
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.64\textwidth]{figures/fig1_energy_vs_kappa_tst.pdf}
+\caption{Analytical group energy (relative units, NOT mJ) vs.\ Cohen's $\kappa$ (left) and night-level TST MAE (right) across 48 nested NSGA-II outer-test solutions, 5-fold baselines, and causal cascades.}
+\label{fig:energy_tradeoff}
+\end{figure}
+
+\subsubsection{Nested NSGA-II, Sensitivity Analyses, and Temporal Divergence.}
+Across five folds, nested NSGA-II pools 48 outer-test Pareto solutions (10--25 features, energy $20.18$--$27.53$, $\kappa \in [0.1026, 0.2158]$, TST $51.4$--$91.5$\,min). Inner knees average $\kappa=0.187$ on inner validation but generalize to $0.154\pm0.033$ on outer test ($\Delta\kappa=-0.0563\pm0.0488$, $d=-1.432$, $p=0.125$). Outer 3D hypervolume ($0.0337$) trails 30 independent random masks over $[0.2, 0.8]$ sparsity ($0.0415$; Fig.~\ref{fig:temporal_hv}, right), as the 6\,min cap limited inner search (15--117 evals/fold; Fold~3: 3 points, $\mathrm{HV}=0.0236$) and inter-subject shift penalizes wrapper masks.
+
+Two sensitivity checks confirm behavior. Varying the $\mathrm{N3}/\allowbreak\mathrm{NREM}$ proxy ratio shifts Full Set $\mathrm{N3\%}$ MAE from $4.27\,\%$ ($r=0.00$) and $5.74\,\%$ ($r_{\mathrm{tr}}\approx 0.052$) to $10.40\,\%$ ($r=0.15$) and $17.07\,\%$ ($r=0.25$), showing subject-level $\mathrm{N3}$ sparsity ($3.38\,\%$) limits fixed proxies. Varying $\mathrm{PPG}{:}\mathrm{ACC}$ cost ratios ($4{:}1$--$20{:}1$) confines Greedy (50\,\%) to $8.74$, while Greedy (75\,\%) shifts from PPG ($4{:}1$/$8{:}1$) to $8.74$ ($12{:}1$/$20{:}1$); cascade savings stay $5.4\,\%$--$6.3\,\%$. Centered 5-epoch smoothing (Fig.~\ref{fig:temporal_hv}, left) raises $\kappa$ (Full Set: $0.210 \rightarrow 0.233$) but worsens TST MAE ($73.0 \rightarrow 79.6$\,min) and is non-causal.
+
+\begin{figure}[t]
+\centering
+\includegraphics[width=0.62\textwidth]{figures/fig_final_temporal_and_significance.pdf}
+\caption{Left: Per-epoch vs.\ 5-epoch temporal smoothing (Cohen's $\kappa$, mean $\pm$ SD). Right: Outer-test 3D hypervolume vs.\ 30 independent random masks.}
+\label{fig:temporal_hv}
+\end{figure}
+
+\subsubsection{Causal Cascade Efficiency and Switching Ablations.}
+At $h=0.65$, the cascade matches Full Set ($\kappa=0.210\pm0.013$) at $27.48\pm0.37$ units (5.7\,\% savings; $27.7$ warm-ups, $73.0$ switches/night). Averaged per night first, pooled tier occupancy ($6.76\,\%, 3.07\,\%, 90.17\,\%$) gives $27.18$ steady-state units, rising to $27.26$ (`No Warm-up') with $E_{\mathrm{SQI}}$ aborts/night weighting, plus $+0.21$--$0.22$ amortized warm-up/epoch. At $h=0.75$, energy drops $9.8\,\%$ ($26.30\pm0.71$; $32.1$ warm-ups, $90.9$ switches/night). Zero dwell ($T_{\min}=0$) hits $25.65$ by doubling cycling ($149.5$ sw./night); omitting warm-up understates cost ($27.26$), while disabling SQI fallback gives $27.50$ without accuracy gain (Table~\ref{tab:ablations}).
+
+\begin{table}[htbp]
+\caption{Temporal Smoothing and Causal Cascade Ablations (Rel.\ Units, NOT mJ).}
+\label{tab:ablations}
+\centering
+\resizebox{\textwidth}{!}{%
+\begin{tabular}{llccccc}
+\toprule
+\textbf{Configuration} & \textbf{Setting} & \textbf{Energy} & \textbf{Sw./Night} & \textbf{Cohen's $\kappa$} & \textbf{TST MAE (min)} & \textbf{Arch.\ MAE} \\
+\midrule
+Greedy 50\% (19) & Per-Epoch & 8.74 & -- & $0.203\pm0.025$ & $72.0\pm14.2$ & $0.3394\pm0.0307$ \\
+Greedy 50\% (19) & 5-Ep.\ Smooth & 8.74 & -- & $0.225\pm0.031$ & $77.1\pm17.1$ & $0.3383\pm0.0429$ \\
+Full Set (40) & Per-Epoch & 29.14 & -- & $0.210\pm0.012$ & $73.0\pm8.8$ & $0.3374\pm0.0199$ \\
+Full Set (40) & 5-Ep.\ Smooth & 29.14 & -- & $0.233\pm0.015$ & $79.6\pm8.7$ & $0.3618\pm0.0451$ \\
+\midrule
+Cascade ($h=0.65$) & Full Constr. & $27.48\pm0.37$ & 73.0 & $0.210\pm0.013$ & $73.8\pm9.3$ & $0.3388\pm0.0201$ \\
+Cascade ($h=0.75$) & Full Constr. & $26.30\pm0.71$ & 90.9 & $0.208\pm0.015$ & $74.7\pm10.1$ & $0.3409\pm0.0214$ \\
+Cascade ($h=0.65$) & No Dwell & $25.65\pm0.77$ & 149.5 & $0.210\pm0.015$ & $74.6\pm9.7$ & $0.3413\pm0.0205$ \\
+Cascade ($h=0.65$) & No Warm-up & $27.26\pm0.47$ & 73.0 & $0.210\pm0.013$ & $73.8\pm9.3$ & $0.3388\pm0.0201$ \\
+Cascade ($h=0.65$) & No SQI Fallb. & $27.50\pm0.34$ & 61.6 & $0.210\pm0.013$ & $73.8\pm9.3$ & $0.3389\pm0.0201$ \\
+\bottomrule
+\end{tabular}%
+}
+\end{table}
+
+%------------------------------------------------
+\vspace{-4pt}
+\section{Benefits and Practical Impact}
+%------------------------------------------------
+
+These findings support non-optical sensing under tight budgets (70.0\,\% savings, $\kappa=0.203$) and causal PPG gating for full accuracy. Key limitations: (1) single-dataset DREAMT scope without external validation; (2) moderate $\kappa$ ($\approx 0.21$--$0.23$)~\cite{wang2024dreamt}; (3) analytical energy units rather than measured mJ or battery life; (4) cohort-prior $\widehat{\mathrm{N3\%}}$ vs.\ direct N3 prediction; (5) non-causal intra-epoch \texttt{filtfilt} and 5-epoch smoothing; and (6) 90.17\,\% Tier~2 routing at $h=0.65$.
+
+%------------------------------------------------
+\vspace{-6pt}
+\section{Conclusion and Future Scope}
+%------------------------------------------------
+
+We audited energy-aware selection and epoch-boundary causal simulation across 80,096 DREAMT epochs under leak-free CV. Group energy modeling exposes a 13.15-unit analytical increment above the 19-feature non-optical set ($8.74$), yielding 70.0\,\% savings ($\kappa=0.203$) and exceeding nested NSGA-II ($\kappa=0.154$). In epoch-boundary causal simulation, the cascade matches full-set $\kappa=0.210$ with 5.7\,\%--9.8\,\% savings and curbs cycling ($73.0$ vs.\ $149.5$ sw./night). Hardware power stays unmeasured; future work adds external validation, benchtop probes, causal IIR streaming, non-optical tiers, and TST-aware smoothing.
+\vspace{-6pt}
+
+%------------------------------------------------
+\bibliographystyle{unsrt}
+\bibliography{references}
+
+\end{document}

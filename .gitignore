@@ -1,0 +1,31 @@
+# Python environments & caches
+.venv/
+venv/
+env/
+__pycache__/
+*.py[cod]
+*$py.class
+*.egg-info/
+.pytest_cache/
+
+# LaTeX build artifacts
+SAQC_2027_Marathi_Paper/*.aux
+SAQC_2027_Marathi_Paper/*.bbl
+SAQC_2027_Marathi_Paper/*.blg
+SAQC_2027_Marathi_Paper/*.log
+SAQC_2027_Marathi_Paper/*.out
+*.aux
+*.bbl
+*.blg
+*.fdb_latexmk
+*.fls
+*.out
+*.synctex.gz
+
+# OS & editor files
+.DS_Store
+Thumbs.db
+*.swp
+*~
+.vscode/
+.idea/
